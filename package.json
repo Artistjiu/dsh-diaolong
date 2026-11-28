@@ -1,7 +1,7 @@
 {
   "name": "dsh-diaolong",
   "version": "0.1.0",
-  "description": "雕龙 — DSH 文学素养插件：技法地图、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）与文学性审校，让 AI 写得更像文学、更不像 AI。",
+  "description": "雕龙 — DSH 文学素养插件：技法地图、热门文风谱系、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）、文学性审校与 diaolong_lint 文笔体检工具，让 AI 写得更像文学、更不像 AI。",
   "type": "module",
   "license": "MIT",
   "icon": "./icon.svg",
@@ -11,15 +11,19 @@
     "./package.json": "./package.json"
   },
   "engines": {
-    "node": ">=18",
-    "dsh": ">=0.1.7 <0.3"
+    "node": ">=20",
+    "dsh": ">=0.2.1-rc.2 <0.4.0-0"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh": ">=0.1.7 <0.3"
+    "@deepseek-ai/cordis": "~4.0.4 || ~4.1.0 || ~4.2.0-alpha.1",
+    "@deepseek-ai/dsh-tools": ">=0.2.0-rc.2 || >=0.2.1-0 || >=0.2.2-0 || >=0.2.3-0",
+    "@deepseek-ai/schemastery": "~3.18.4 || ~3.19.0 || ~3.20.0-alpha.1"
   },
   "dependencies": {},
   "files": [
     "index.js",
+    "skills_install.js",
+    "prose_lint.js",
     "skills/",
     "locale/",
     "docs/",

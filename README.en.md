@@ -14,14 +14,19 @@ The name comes from *Wenxin Diaolong* (《文心雕龙》), the classic of Chine
 - **Imitation only copies the surface**: short sentences and ellipses are symptoms; what actually holds prose up is narrative distance, information gaps, and image structure.
 - **Dissection is reusable by AI**: a technique is a checkable, executable rule that enters the writing workflow and review checklist directly.
 
-## Skill list
+## Skills and tools
 
 | Skill | What it does |
 |-------|--------------|
 | `diaolong-style-atlas` | The style atlas: baimiao / synaesthesia / image systems / iceberg omission / narrative distance / stream of consciousness / rhythm / irony — each with definition, tell-tale features, use cases, self-check lists, and combination rules |
+| `diaolong-style-profiles` | Popular style profiles: 12 mainstream writing styles (wenyi literary-illness / student naivete / gufeng classical / webnovel power-fantasy / sweet romance / cold suspense / rustic idyll / prose-poetic / light-novel translationese / melancholy net-native / Beijing colloquial / Hong Kong urban) with portraits, signature lines, use cases, and pitfalls |
 | `diaolong-author-studies` | Chinese author technique dossiers: Mao Dun Prize & Nobel laureates and influential writers, with imitation exercises and common failure modes |
 | `diaolong-author-studies-en` | English author technique dossiers (same structure, English branch) |
 | `diaolong-critique` | Literary critique: a seven-layer review plus Chinese/English AI-flavor word lists, output as a P0/P1/P2 issue report |
+
+| Tool | What it does |
+|------|--------------|
+| `diaolong_lint` | Prose health check: sentence/paragraph stats, adverb density, exclamation/ellipsis counts, AI-flavor hits, parallel constructions — with a P1/P2 issue list and fix suggestions |
 
 ## Copyright tier discipline
 
@@ -44,21 +49,24 @@ npm install dsh-diaolong
 
 Or search "Diaolong" in the DSH plugin market / Discover tab.
 
-After installation, four `diaolong-*` skills appear in the agent's skill catalog — just talk to the agent:
+After installation, five `diaolong-*` skills appear in the agent's skill catalog and the `diaolong_lint` tool becomes available — just talk to the agent:
 
 - "Rewrite this passage with the Diaolong style atlas: baimiao × iceberg, cut half the adjectives."
+- "Write a farewell scene in the wenyi literary-illness style, avoiding its pitfalls."
 - "Run three imitation exercises following the Lu Xun dossier, then check failure modes against the Mo Yan dossier."
 - "Critique this chapter with Diaolong, focusing on AI flavor and rhythm."
+- "Run diaolong_lint on this passage."
 
 ## Collection roadmap
 
-The first batch is **quality-first**: shipping dossiers are Lu Xun (Tier A), Mo Yan (Tier C), and Hemingway (quotations limited to pre-1928 public-domain works). `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
+The first batch is **quality-first**: shipping dossiers are Lu Xun (Tier A), Lu Yao and Chen Zhongshi (Tier B), Mo Yan, A Lai and Wang Anyi (Tier C), and Hemingway (quotations limited to pre-1928 public-domain works). `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
 
 ## Roadmap
 
 - [x] v0.1 complete plugin skeleton + first-batch skills and dossiers
-- [ ] `prose_lint` prose-health tool (adverb density, AI-flavor frequency, rhythm metrics)
-- [ ] Dossier expansion batches (Mao Dun Prize editions 1–5 first, then Nobel laureates writing in Chinese)
+- [x] `diaolong_lint` prose-health tool (adverb density, AI-flavor frequency, rhythm metrics)
+- [x] Popular style profiles skill (12 styles, incl. wenyi literary-illness and student naivete)
+- [ ] Dossier expansion batches (remaining Mao Dun Prize editions, then Nobel laureates writing in Chinese)
 - [ ] UI panel (visual prose reports)
 
 ## Contributing

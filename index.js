@@ -1,179 +1,215 @@
-// dsh-diaolong — 雕龙 · 文学素养插件
+// dsh-diaolong — 雕龙 · 文学素养插件（DSH 入口）
 //
-// 职责：启动时把包内 skills/diaolong-* 幂等落盘到 <dshHome>/skills/<name>/，
-// 由 DSH 技能加载器从用户技能目录发现。
+// 启动时做两件事：
+// 1. 把包内 skills/diaolong-* 幂等落盘到 <dshHome>/skills/<name>/（见 skills_install.js）；
+// 2. 注册 diaolong_lint 文笔体检工具（ctx.tools，DSH 工具协议）。
 //
-// 约定：
-// - 只触碰 diaolong-* 前缀的技能目录，绝不覆盖用户自己的技能；
-// - 逐字节比较，内容一致不写（保住 mtime，二次启动零写盘）；
-// - 每个技能目录写 .installed-version 版本标记；
-// - 单个技能失败只 warn，不影响插件本身与其余技能；
-// - DSH_HOME 环境变量可覆盖默认的 ~/.dsh。
+// 本文件是唯一 import @deepseek-ai/dsh-tools 的模块：该 peer 依赖只在 DSH
+// 运行时由 DSH 的补丁解析器提供（参考 dsh-free-search 的静态导入写法），
+// 本地单测请用 skills_install.js / prose_lint.js 这两个零依赖模块。
 
-import {
-  mkdirSync,
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-  existsSync,
-} from 'node:fs'
-import { homedir } from 'node:os'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { defineTool } from '@deepseek-ai/dsh-tools'
+import { analyzeProse } from './prose_lint.js'
+import { installSkills, resolveDshHome, installAllSkills } from './skills_install.js'
 
-const PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url))
-const SKILLS_SOURCE_DIR = path.join(PLUGIN_ROOT, 'skills')
-const SKILL_DIR_PREFIX = 'diaolong-'
-const VERSION_MARKER = '.installed-version'
+export { installSkills, resolveDshHome, installAllSkills }
 
-/** 解析 DSH 家目录：DSH_HOME 环境变量优先，缺省 ~/.dsh。 */
-export function resolveDshHome(env = process.env) {
-  const fromEnv = typeof env.DSH_HOME === 'string' ? env.DSH_HOME.trim() : ''
-  if (fromEnv === '') return path.join(homedir(), '.dsh')
-  if (fromEnv === '~' || fromEnv.startsWith('~/')) {
-    return path.join(homedir(), fromEnv.slice(1))
-  }
-  return fromEnv
+const LINT_PARAMETERS = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    text: {
+      type: 'string',
+      description: '待体检的正文段落；≥500 字时统计指标才可靠',
+    },
+    lang: {
+      type: 'string',
+      enum: ['zh', 'en', 'auto'],
+      description: '文本语言；zh/en 强制指定，auto 自动识别（默认）',
+    },
+  },
+  required: ['text'],
 }
 
-function pluginVersion() {
-  try {
-    const pkg = JSON.parse(
-      readFileSync(path.join(PLUGIN_ROOT, 'package.json'), 'utf8'),
+const LINT_OUTPUT_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  properties: {
+    lang: { type: 'string', enum: ['zh', 'en'] },
+    stats: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        charCount: { type: 'number' },
+        paragraphCount: { type: 'number' },
+        sentenceCount: { type: 'number' },
+        avgSentenceLen: { type: 'number' },
+        sentenceLenStdDev: { type: 'number' },
+        longestSentenceLen: { type: 'number' },
+        longestParagraphChars: { type: 'number' },
+        longParagraphCount: { type: 'number' },
+      },
+      required: [
+        'charCount',
+        'paragraphCount',
+        'sentenceCount',
+        'avgSentenceLen',
+        'sentenceLenStdDev',
+        'longestSentenceLen',
+        'longestParagraphChars',
+        'longParagraphCount',
+      ],
+    },
+    density: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        adverbPerThousand: { type: 'number' },
+        exclamationPerThousand: { type: 'number' },
+        ellipsisPerThousand: { type: 'number' },
+        dePerThousand: { type: 'number' },
+        zhePerThousand: { type: 'number' },
+      },
+      required: [
+        'adverbPerThousand',
+        'exclamationPerThousand',
+        'ellipsisPerThousand',
+        'dePerThousand',
+        'zhePerThousand',
+      ],
+    },
+    aiFlavor: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          phrase: { type: 'string' },
+          count: { type: 'number' },
+        },
+        required: ['phrase', 'count'],
+      },
+    },
+    parallelRuns: { type: 'number' },
+    pronounStarts: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        top: { type: 'string' },
+        ratio: { type: 'number' },
+      },
+      required: ['top', 'ratio'],
+    },
+    issues: {
+      type: 'array',
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          severity: { type: 'string', enum: ['P1', 'P2'] },
+          rule: { type: 'string' },
+          detail: { type: 'string' },
+          suggestion: { type: 'string' },
+        },
+        required: ['severity', 'rule', 'detail', 'suggestion'],
+      },
+    },
+    summary: { type: 'string' },
+  },
+  required: [
+    'lang',
+    'stats',
+    'density',
+    'aiFlavor',
+    'parallelRuns',
+    'pronounStarts',
+    'issues',
+    'summary',
+  ],
+}
+
+/** 把体检结果渲染成 Markdown 报告（ContentBlock[] 契约）。 */
+function renderLintReport(args, value) {
+  if (!value || typeof value !== 'object') {
+    return [{ type: 'text', text: '体检没有产出结果。' }]
+  }
+  const { lang, stats, density, aiFlavor, parallelRuns, pronounStarts, issues, summary } = value
+  const lines = [`# 雕龙文笔体检（${lang === 'zh' ? '中文' : '英文'}）`, '', summary, '', '## 统计']
+  lines.push(`- 正文 ${stats.charCount} 字 / ${stats.paragraphCount} 段 / ${stats.sentenceCount} 句`)
+  lines.push(
+    `- 平均句长 ${stats.avgSentenceLen} 字（标准差 ${stats.sentenceLenStdDev}，最长 ${stats.longestSentenceLen} 字）`,
+  )
+  lines.push(
+    `- 密度：副词 ${density.adverbPerThousand}/千字 · 感叹号 ${density.exclamationPerThousand}/千字 · 省略号 ${density.ellipsisPerThousand}/千字`,
+  )
+  if (lang === 'zh') {
+    lines.push(`- 「的」 ${density.dePerThousand}/千字 · 「着」 ${density.zhePerThousand}/千字`)
+  }
+  if (aiFlavor.length > 0) {
+    const total = aiFlavor.reduce((n, x) => n + x.count, 0)
+    const top = aiFlavor
+      .slice(0, 6)
+      .map((x) => `「${x.phrase}」×${x.count}`)
+      .join('、')
+    lines.push(`- AI 腔词命中 ${total} 次：${top}`)
+  }
+  if (parallelRuns > 0) lines.push(`- 排比/同构句式 ${parallelRuns} 处`)
+  if (pronounStarts.ratio > 0) {
+    lines.push(
+      `- 主语开头重复：${Math.round(pronounStarts.ratio * 100)}% 的句子以「${pronounStarts.top}」开头`,
     )
-    return pkg.version ?? '0.0.0'
-  } catch {
-    return '0.0.0'
   }
-}
-
-/**
- * 递归收集目录下全部文件的相对路径（POSIX 分隔）。
- * 目录打不开/不存在返回 null——与「空目录返回 []」严格区分：
- * 源目录读失败时调用方必须跳过版本标记，避免标记谎报导致下次启动误判。
- */
-function listSkillFiles(dir, relBase = '') {
-  const files = []
-  let entries
-  try {
-    entries = readdirSync(dir, { withFileTypes: true })
-  } catch {
-    return null
-  }
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-    const rel = relBase === '' ? entry.name : `${relBase}/${entry.name}`
-    if (entry.isDirectory()) {
-      const sub = listSkillFiles(path.join(dir, entry.name), rel)
-      if (sub === null) return null
-      files.push(...sub)
-    } else if (entry.isFile()) files.push(rel)
-  }
-  return files
-}
-
-/** 内容不同才写文件；返回是否发生了写入。父目录自动创建。 */
-function syncFileIfChanged(src, dst) {
-  let srcBuf = null
-  try {
-    srcBuf = readFileSync(src)
-  } catch {
-    return false
-  }
-  if (existsSync(dst)) {
-    try {
-      if (readFileSync(dst).equals(srcBuf)) return false
-    } catch {
-      // 目标读失败按「需重写」处理
+  lines.push('', '## 问题清单')
+  if (issues.length === 0) {
+    lines.push('表面指标干净，未检出 P1/P2 问题。')
+  } else {
+    for (const issue of issues) {
+      lines.push(`- **[${issue.severity}] ${issue.rule}**：${issue.detail}`)
+      lines.push(`  - 建议：${issue.suggestion}`)
     }
   }
-  mkdirSync(path.dirname(dst), { recursive: true })
-  writeFileSync(dst, srcBuf)
-  return true
+  lines.push('', '> 本工具只查表面指标；逻辑、叙事与人设请配合 diaolong-critique 七层审校。')
+  return [{ type: 'text', text: lines.join('\n') }]
 }
 
-/** 版本标记内容一致不重写；返回是否发生了写入。 */
-function writeMarkerIfChanged(dstDir, version) {
-  const marker = path.join(dstDir, VERSION_MARKER)
-  const content = Buffer.from(String(version), 'utf8')
-  if (existsSync(marker)) {
-    try {
-      if (readFileSync(marker).equals(content)) return false
-    } catch {
-      // 标记读失败按「需重写」处理
-    }
-  }
-  writeFileSync(marker, content)
-  return true
-}
-
-/**
- * 把包内 skills/ 的 diaolong-* 技能目录复制到 <dshHome>/skills/<name>/。
- * 返回本次有复制动作的技能目录名列表。单个技能失败只 warn 不拖累其余。
- */
-export function installSkills(dshHome, { version, logger = console } = {}) {
-  const copied = []
-  let entries
-  try {
-    entries = readdirSync(SKILLS_SOURCE_DIR, { withFileTypes: true })
-  } catch (err) {
-    logger.warn?.(
-      `diaolong: 读取包内技能目录 ${SKILLS_SOURCE_DIR} 失败（已跳过技能落盘）: ${
-        err?.message ?? err
-      }`,
-    )
-    return copied
-  }
-  const skillsHome = path.join(dshHome, 'skills')
-  for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
-    if (!entry.isDirectory() || !entry.name.startsWith(SKILL_DIR_PREFIX)) {
-      continue
-    }
-    const srcDir = path.join(SKILLS_SOURCE_DIR, entry.name)
-    const dstDir = path.join(skillsHome, entry.name)
-    let touched = false
-    try {
-      const files = listSkillFiles(srcDir)
-      if (files === null) {
-        throw new Error('包内技能源目录不可读')
-      }
-      for (const rel of files) {
-        if (syncFileIfChanged(path.join(srcDir, rel), path.join(dstDir, rel))) {
-          touched = true
-        }
-      }
-      try {
-        writeMarkerIfChanged(dstDir, version)
-      } catch (err) {
-        logger.warn?.(
-          `diaolong: 技能 ${entry.name} 版本标记写入失败（不影响技能本体）: ${
-            err?.message ?? err
-          }`,
-        )
-      }
-    } catch (err) {
-      logger.warn?.(
-        `diaolong: 技能 ${entry.name} 落盘失败（已跳过，不影响其余技能）: ${
-          err?.message ?? err
-        }`,
-      )
-    }
-    if (touched) copied.push(entry.name)
-  }
-  return copied
-}
-
-/** DSH 插件入口：启动时幂等安装技能，任何失败都不影响插件本身。 */
+/** DSH 插件入口：安装技能 + 注册 diaolong_lint 工具，任何失败都不影响插件本身。 */
 export function apply(ctx = {}) {
   const logger = ctx?.logger ?? console
   try {
     const home = resolveDshHome()
-    const copied = installSkills(home, { version: pluginVersion(), logger })
+    const copied = installAllSkills(home, { logger })
     if (copied.length > 0) {
       logger.info?.(`diaolong: 技能已更新：${copied.join(', ')}`)
     }
   } catch (err) {
     logger.warn?.(
       `diaolong: 技能落盘失败（已跳过，不影响插件本身）: ${err?.message ?? err}`,
+    )
+  }
+
+  try {
+    ctx?.inject?.(
+      ['tools'],
+      (sctx) => {
+        sctx.tools.register(
+          defineTool({
+            name: 'diaolong_lint',
+            description:
+              '雕龙文笔体检：统计句长/段落/副词密度/感叹号/省略号/AI 腔词与排比句式，输出 P1/P2 分级问题清单与修改建议。只查表面文笔指标，不查逻辑与叙事。',
+            parameters: LINT_PARAMETERS,
+            output: { schema: LINT_OUTPUT_SCHEMA, render: renderLintReport },
+            async execute(args) {
+              const text = typeof args?.text === 'string' ? args.text : ''
+              const lang = args?.lang === 'zh' || args?.lang === 'en' ? args.lang : 'auto'
+              return analyzeProse(text, { lang })
+            },
+          }),
+        )
+      },
+    )
+  } catch (err) {
+    logger.warn?.(
+      `diaolong: diaolong_lint 工具注册失败（已跳过，技能不受影响）: ${err?.message ?? err}`,
     )
   }
 }
