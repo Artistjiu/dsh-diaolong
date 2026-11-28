@@ -1,0 +1,928 @@
+// ui-template.js — 雕龙客户端 UI 模板
+// 由 build-client.mjs 注入 prose_lint.js 的体检逻辑后生成 client.js。
+// 不要直接改 client.js：改这个文件（UI/数据）或 prose_lint.js（算法），
+// 然后运行 `node build-client.mjs` 重新生成。
+//
+// 注册契约（与文渊阁 AI Team 同款）：
+//   sidebar.panellist id='diaolong' → 侧栏入口
+//   main key='diaolong'            → 主面板（体检 / 风格谱系 / 技法地图）
+//   tool.call.toolview key='diaolong_lint' → 会话里的工具报告卡
+window.__ModuleLoader__.load({
+  id: 'dsh-diaolong',
+  factory(require) {
+    const React = require('react');
+    const h = React.createElement;
+    const NS = 'diaolong';
+    const PKG = 'dsh-diaolong';
+    const { useState } = React;
+
+    // ===== 体检逻辑（内联自 prose_lint.js，改动需同步）=====
+    const ProseLint = (() => {
+      /** 中文程度/高频副词（用于密度统计） */
+const ZH_ADVERBS = [
+  '非常', '十分', '极其', '特别', '颇为', '异常', '无比', '相当', '过于',
+  '格外', '分外', '多么', '愈发', '越发', '极度', '极致', '几乎', '简直',
+  '完全', '彻底', '全然', '出奇', '惊人', '万分', '十二分',
+  '突然', '忽然', '猛地', '顿时', '瞬间', '刹那', '刹那间',
+  '渐渐地', '慢慢地', '轻轻地', '深深地', '紧紧地', '默默地', '静静地',
+  '悄悄地', '缓缓地', '淡淡地', '微微', '轻轻', '隐隐', '久久',
+  '不由自主', '小心翼翼', '情不自禁', '毫不犹豫', '不禁', '不由得',
+  '忍不住', '差点', '险些', '连忙', '赶紧', '匆匆', '徐徐', '娓娓',
+]
+
+/** 中文 AI 腔 / 陈词滥调（命中即计） */
+const ZH_AI_FLAVOR = [
+  '仿佛', '宛如', '似乎', '仿佛在诉说', '诉说着', '空气中弥漫', '弥漫着',
+  '时光荏苒', '岁月如梭', '弹指一挥间', '白驹过隙',
+  '目光深邃', '深邃的目光', '嘴角勾起', '勾起一抹', '眼底闪过', '闪过一丝',
+  '这一刻', '他明白了', '她明白了', '一切似乎', '仿佛一切',
+  '宁静而', '美好而', '温馨而', '显得', '透露出', '流露出',
+  '岁月静好', '现世安稳', '心灵深处', '灵魂深处', '内心深处',
+  '字里行间', '娓娓道来', '徐徐展开', '扑面而来', '映入眼帘',
+  '历历在目', '恍如隔世', '物是人非', '光阴似箭', '灯火阑珊', '岁月如歌',
+  '心有戚戚', '会心一笑', '微微一笑', '若有所思', '意味深长', '心领神会',
+  '不约而同', '异口同声', '面面相觑',
+  '热泪盈眶', '泪流满面', '泣不成声', '声嘶力竭', '撕心裂肺',
+  '刻骨铭心', '魂牵梦萦', '朝思暮想', '百感交集', '思绪万千',
+  '心潮澎湃', '热血沸腾', '义无反顾', '奋不顾身', '毅然决然', '毫不犹豫',
+  '一如既往', '不管不顾', '无声无息', '不知不觉', '不期而至', '悄然无声',
+  '若隐若现', '虚无缥缈', '亦真亦幻', '恍然如梦',
+  '时间的河流', '岁月的长河', '历史的车轮', '时代的洪流', '命运的齿轮',
+]
+
+/** 英文高频副词 */
+const EN_ADVERBS = [
+  'very', 'really', 'quite', 'extremely', 'absolutely', 'totally', 'completely',
+  'incredibly', 'remarkably', 'exceedingly', 'utterly', 'deeply', 'profoundly',
+  'truly', 'basically', 'literally', 'actually', 'definitely', 'certainly',
+  'undoubtedly', 'obviously', 'clearly', 'surely', 'perfectly', 'beautifully',
+  'vividly', 'richly', 'meticulously', 'painstakingly',
+]
+
+/** 英文 AI flavor */
+const EN_AI_FLAVOR = [
+  'a testament to', 'testament to', 'symphony of', 'tapestry of',
+  'not just', 'delved', 'delve into', 'dive into', 'dives into',
+  'more than the sum', 'however', 'moreover', 'indeed',
+  'seemed to', 'almost as if', 'the air was thick', 'dance of light',
+  'weight of', 'silence of', 'whisper of', 'echoes of',
+  'gaze that', 'eyes that held', 'in the quiet moments',
+  'kaleidoscope', 'labyrinth of', 'a journey of',
+  'palpable', 'poignant', 'bittersweet', 'breathtaking',
+  'unspoken', 'undeniable', 'a tapestry',
+]
+
+const ZH_PRONOUNS = ['他', '她', '它', '我', '你', '我们', '你们', '他们', '她们', '它们']
+
+function countOccurrences(text, phrase) {
+  let count = 0
+  let idx = text.indexOf(phrase)
+  while (idx !== -1) {
+    count += 1
+    idx = text.indexOf(phrase, idx + phrase.length)
+  }
+  return count
+}
+
+function round1(n) {
+  return Math.round(n * 10) / 10
+}
+
+function detectLang(text) {
+  const cjk = (text.match(/[\u4e00-\u9fff]/g) ?? []).length
+  const visible = (text.match(/[^\s]/g) ?? []).length
+  return visible > 0 && cjk / visible > 0.15 ? 'zh' : 'en'
+}
+
+function splitSentences(text, lang) {
+  let source = text
+  if (lang === 'en') {
+
+    source = source.replace(/\.\.\.+/g, '…')
+    return source
+      .split(/[.!?]+(?=\s|$)/)
+      .map((s) => s.trim())
+      .filter((s) => s.length > 0)
+  }
+  return source
+    .split(/[。！？!?；;]+/)
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0)
+}
+
+function sentenceStart(sentence) {
+  return sentence.replace(/^[\s「」『』“”"']+/, '')
+}
+
+function stddev(values) {
+  if (values.length < 2) return 0
+  const mean = values.reduce((a, b) => a + b, 0) / values.length
+  const variance = values.reduce((a, b) => a + (b - mean) ** 2, 0) / values.length
+  return Math.sqrt(variance)
+}
+
+function perThousand(count, chars) {
+  return chars > 0 ? (count / chars) * 1000 : 0
+}
+
+/**
+ * 统计短语命中，重叠位置只计较长短语一次
+ * （如 "a testament to" 内的 "testament to" 不再重复计）。
+ */
+function countFlavorHits(text, phraseList) {
+  const hits = []
+  for (const phrase of phraseList) {
+    let idx = text.indexOf(phrase)
+    while (idx !== -1) {
+      hits.push({ start: idx, end: idx + phrase.length, phrase })
+      idx = text.indexOf(phrase, idx + phrase.length)
+    }
+  }
+  hits.sort((a, b) => a.start - b.start || b.end - a.end)
+  const counts = new Map()
+  let lastEnd = -1
+  for (const h of hits) {
+    if (h.start < lastEnd) continue
+    counts.set(h.phrase, (counts.get(h.phrase) ?? 0) + 1)
+    lastEnd = h.end
+  }
+  return [...counts.entries()]
+    .map(([phrase, count]) => ({ phrase, count }))
+    .sort((a, b) => b.count - a.count)
+}
+
+/**
+ * 文笔体检主函数。
+ * @param {string} text 待分析文本
+ * @param {{lang?: 'zh'|'en'|'auto'}} [options]
+ * @returns {object} 报告对象，字段与工具 output.schema 一一对应
+ */
+function analyzeProse(text, options = {}) {
+  const empty = typeof text !== 'string' || text.trim() === ''
+  if (empty) {
+    return {
+      lang: 'zh',
+      stats: { charCount: 0, paragraphCount: 0, sentenceCount: 0, avgSentenceLen: 0, sentenceLenStdDev: 0, longestSentenceLen: 0, longestParagraphChars: 0, longParagraphCount: 0 },
+      density: { adverbPerThousand: 0, exclamationPerThousand: 0, ellipsisPerThousand: 0, dePerThousand: 0, zhePerThousand: 0 },
+      aiFlavor: [],
+      parallelRuns: 0,
+      pronounStarts: { top: '', ratio: 0 },
+      issues: [{ severity: 'P2', rule: 'empty', detail: '未提供文本', suggestion: '传入待体检的正文段落后重试。' }],
+      summary: '文本为空，无法体检。',
+    }
+  }
+
+  const lang = options.lang === 'zh' || options.lang === 'en' ? options.lang : detectLang(text)
+  const visibleChars = (text.match(/[^\s]/g) ?? []).length
+  const shortSample = visibleChars < 100
+
+  const paragraphs = text.split(/\n{1,}/).map((p) => p.trim()).filter((p) => p.length > 0)
+  const sentences = splitSentences(text, lang)
+  const lens = sentences.map((s) => s.length)
+  const avgLen = lens.length > 0 ? lens.reduce((a, b) => a + b, 0) / lens.length : 0
+  const lenStd = stddev(lens)
+
+  const adverbs = lang === 'zh' ? ZH_ADVERBS : EN_ADVERBS
+  const flavorList = lang === 'zh' ? ZH_AI_FLAVOR : EN_AI_FLAVOR
+  const adverbCount = adverbs.reduce((n, w) => n + countOccurrences(text, w), 0)
+  const exclamationCount = (text.match(/[!！]/g) ?? []).length
+  const ellipsisCount = (text.match(/…/g) ?? []).length + (text.match(/\.\.\./g) ?? []).length
+  const deCount = countOccurrences(text, '的')
+  const zheCount = countOccurrences(text, '着')
+
+  const aiFlavor = countFlavorHits(text, flavorList).slice(0, 12)
+
+
+  let parallelRuns = 0
+  let run = 1
+  let prevPrefix = ''
+  for (const s of sentences) {
+    const prefix = sentenceStart(s).slice(0, 2)
+    if (prefix.length >= 2 && prefix === prevPrefix) {
+      run += 1
+      if (run === 3) parallelRuns += 1
+    } else {
+      run = 1
+    }
+    prevPrefix = prefix
+  }
+
+
+  let topPronoun = ''
+  let topRatio = 0
+  if (lang === 'zh') {
+    const counts = {}
+    for (const s of sentences) {
+      const start = sentenceStart(s)
+      for (const p of ZH_PRONOUNS) {
+        if (start.startsWith(p)) {
+          counts[p] = (counts[p] ?? 0) + 1
+          break
+        }
+      }
+    }
+    for (const [p, c] of Object.entries(counts)) {
+      const ratio = c / sentences.length
+      if (ratio > topRatio) {
+        topRatio = ratio
+        topPronoun = p
+      }
+    }
+  }
+
+  const longestSentenceLen = Math.max(0, ...lens)
+  const longestParagraphChars = Math.max(0, ...paragraphs.map((p) => p.length))
+  const longParagraphCount = paragraphs.filter((p) => p.length > 200).length
+
+
+  const issues = []
+  const density = {
+    adverbPerThousand: round1(perThousand(adverbCount, visibleChars)),
+    exclamationPerThousand: round1(perThousand(exclamationCount, visibleChars)),
+    ellipsisPerThousand: round1(perThousand(ellipsisCount, visibleChars)),
+    dePerThousand: round1(perThousand(deCount, visibleChars)),
+    zhePerThousand: round1(perThousand(zheCount, visibleChars)),
+  }
+
+  if (density.adverbPerThousand > 18) {
+    issues.push({ severity: 'P1', rule: 'adverb-density', detail: `副词密度 ${density.adverbPerThousand}/千字，明显偏高`, suggestion: '删掉一半程度副词，改用具象动词承担强度（「非常生气」→ 写摔门的动作）。' })
+  } else if (density.adverbPerThousand > 10) {
+    issues.push({ severity: 'P2', rule: 'adverb-density', detail: `副词密度 ${density.adverbPerThousand}/千字，偏高`, suggestion: '逐个替换测试：删掉该副词后句意不变就删。' })
+  }
+
+  const flavorTotal = aiFlavor.reduce((n, x) => n + x.count, 0)
+  if (flavorTotal >= 8) {
+    issues.push({ severity: 'P1', rule: 'ai-flavor', detail: `AI 腔/陈词命中 ${flavorTotal} 次`, suggestion: `优先处理高频词：${aiFlavor.slice(0, 3).map((x) => `「${x.phrase}」×${x.count}`).join('、')}。对照 diaolong-critique 的 AI 腔词表逐条替换。` })
+  } else if (flavorTotal >= 3) {
+    issues.push({ severity: 'P2', rule: 'ai-flavor', detail: `AI 腔/陈词命中 ${flavorTotal} 次`, suggestion: `检查：${aiFlavor.slice(0, 3).map((x) => `「${x.phrase}」×${x.count}`).join('、')}。` })
+  }
+
+  if (parallelRuns > 0) {
+    issues.push({ severity: 'P1', rule: 'parallel-runs', detail: `检测到 ${parallelRuns} 处连续 3 句以上同开头句式（排比/同构）`, suggestion: '排比最多三连；同构句拆散句式，变换主语与句长。' })
+  }
+
+  if (topRatio > 0.45) {
+    issues.push({ severity: 'P1', rule: 'pronoun-starts', detail: `${(topRatio * 100).toFixed(0)}% 的句子以「${topPronoun}」开头，主语高度重复`, suggestion: '变换主语与句式：用动作开头、物象开头或把人物藏进从句。' })
+  } else if (topRatio > 0.3) {
+    issues.push({ severity: 'P2', rule: 'pronoun-starts', detail: `${(topRatio * 100).toFixed(0)}% 的句子以「${topPronoun}」开头`, suggestion: '连续三段同主语开头时，至少一段改换起手方式。' })
+  }
+
+  if (avgLen > 35) {
+    issues.push({ severity: 'P2', rule: 'sentence-length', detail: `平均句长 ${round1(avgLen)} 字，偏长`, suggestion: '长句之后必接短句；把最长的从句拆成两拍，关键信息放短句里。' })
+  }
+  if (lenStd < 3 && lens.length >= 10 && avgLen <= 14) {
+    issues.push({ severity: 'P2', rule: 'rhythm-flat', detail: `句长标准差 ${round1(lenStd)}，短句过于均匀（电报腔）`, suggestion: '插一句长句做呼吸；节奏需要一收一放，不是匀速切分。' })
+  }
+  if (lens.length >= 10 && avgLen < 6) {
+    issues.push({ severity: 'P2', rule: 'staccato', detail: `平均句长 ${round1(avgLen)} 字，全文碎句`, suggestion: '碎句流只适合动作高潮；把次要信息并进中长句。' })
+  }
+
+  if (density.exclamationPerThousand > 20) {
+    issues.push({ severity: 'P1', rule: 'exclamation', detail: `感叹号密度 ${density.exclamationPerThousand}/千字，情绪全靠吼`, suggestion: '每段至多一个感叹号；把情绪写进动作与细节。' })
+  } else if (density.exclamationPerThousand > 8) {
+    issues.push({ severity: 'P2', rule: 'exclamation', detail: `感叹号密度 ${density.exclamationPerThousand}/千字，偏高`, suggestion: '删掉一半感叹号，句号更有力量。' })
+  }
+
+  if (density.ellipsisPerThousand > 10) {
+    issues.push({ severity: 'P2', rule: 'ellipsis', detail: `省略号密度 ${density.ellipsisPerThousand}/千字，滥用停顿`, suggestion: '省略号是留白的懒人版；真留白用冰山技法（见 diaolong-style-atlas）。' })
+  }
+
+  if (lang === 'zh' && density.dePerThousand > 90) {
+    issues.push({ severity: 'P1', rule: 'de-density', detail: `「的」字密度 ${density.dePerThousand}/千字，翻译腔明显`, suggestion: '删定语链：名词前的双修饰词砍一半，长定语拆成短句。' })
+  } else if (lang === 'zh' && density.dePerThousand > 60) {
+    issues.push({ severity: 'P2', rule: 'de-density', detail: `「的」字密度 ${density.dePerThousand}/千字，偏高`, suggestion: '检查「形容词+的+名词」结构，把定语改成动词或从句。' })
+  }
+
+  if (longParagraphCount >= 2) {
+    issues.push({ severity: 'P2', rule: 'paragraph-wall', detail: `${longParagraphCount} 个段落超过 200 字（最长 ${longestParagraphChars} 字）`, suggestion: '按情绪节点与镜头切换切段；手机阅读段宽 80–150 字为宜。' })
+  }
+
+  if (shortSample) {
+    issues.unshift({ severity: 'P2', rule: 'short-sample', detail: `样本仅 ${visibleChars} 字，统计指标仅供参考`, suggestion: '建议提供 ≥500 字的连续正文再体检。' })
+  }
+
+  const severityRank = { P1: 2, P2: 1 }
+  issues.sort((a, b) => (severityRank[b.severity] ?? 0) - (severityRank[a.severity] ?? 0))
+
+  let summary
+  if (issues.length === 0) {
+    summary = `共 ${visibleChars} 字 / ${paragraphs.length} 段 / ${sentences.length} 句，表面指标干净：副词、感叹号、AI 腔均未超标。建议再跑一遍 diaolong-critique 的七层审校（本工具只查表面，不查逻辑与叙事）。`
+  } else {
+    const p1 = issues.filter((i) => i.severity === 'P1')
+    const first = p1[0] ?? issues[0]
+    summary = `共 ${visibleChars} 字 / ${paragraphs.length} 段 / ${sentences.length} 句，检出 ${issues.length} 个问题（P1 ${p1.length} 个）。最该先改：${first.rule === 'ai-flavor' ? 'AI 腔命中' : first.rule}（${first.detail}）。完整清单见 issues。`
+  }
+
+  return {
+    lang,
+    stats: {
+      charCount: visibleChars,
+      paragraphCount: paragraphs.length,
+      sentenceCount: sentences.length,
+      avgSentenceLen: round1(avgLen),
+      sentenceLenStdDev: round1(lenStd),
+      longestSentenceLen,
+      longestParagraphChars,
+      longParagraphCount,
+    },
+    density,
+    aiFlavor,
+    parallelRuns,
+    pronounStarts: { top: topPronoun, ratio: round1(topRatio) },
+    issues,
+    summary,
+  }
+}
+      return { analyzeProse };
+    })();
+    const analyzeProse = ProseLint.analyzeProse;
+
+    // ===== 风格谱系数据（与 skills/diaolong-style-profiles 同步维护）=====
+    const STYLES = [
+      {
+        name: '文青病 · 青春疼痛', sub: '张嘉佳式江南文笔',
+        tagline: '金句化短句包裹的精致感伤——把告别与成长写成一场雨，少年人用中年口吻怀念青春。',
+        feats: ['短句成段，一段一句，句句直奔金句', '万物拟人：雨、路灯、旧城、时光都有心事', '时间词偏爱「那年」「后来」「很多年后」', '意象固定：雨天、路灯、便利店、绿皮火车、旧城街角', '比喻密集，宁可漂亮不肯平庸', '情绪故作沧桑，小事也写成大事'],
+        risks: ['金句接龙：每句都想出圈，结果句句不出圈', '只写雨写灯不写人，情绪悬空', '二十岁写「历尽千帆」，沧桑感与年龄错位', '雨天路灯用到烂，意象失去新鲜度'],
+        tech: '节奏 · 意象系统 · 通感',
+        src: '张嘉佳（在世作者，仅作风格标签）',
+      },
+      {
+        name: '学生青涩', sub: '初写者的直白纯情',
+        tagline: '词汇不多、胆子不小——想什么写什么，青涩得理直气壮，真诚是唯一武器。',
+        feats: ['词汇量小：反复用「好」「很」「真的」，却因真诚不显乏味', '直抒胸臆不拐弯', '青涩比喻：拿身边熟悉事物硬比（教室吊扇、食堂的菜）', '口语化感叹：「哇」「天哪」「真的真的」', '情绪大于情节，一件小事写满两页', '视角贴脸，心里话全倒出来，不会留白'],
+        risks: ['把「青涩」写成「文盲」：错别字、语病不是风格', '通篇感叹号，情绪全靠喊', '比喻刻意装傻，真青涩是不自觉的', '直白变流水账，什么都写等于什么都没写'],
+        tech: '叙事距离 · 通感 · 节奏',
+        src: '校园网文与新人练笔的共性原型',
+      },
+      {
+        name: '古风文', sub: '半文半白的古典腔',
+        tagline: '把白话装进旧衣裳——半文半白、四字成阵、用典取意，靠韵律与雅词撑起画面。',
+        feats: ['半文半白：文言虚词点缀白话', '四字格密集：成语与自造四字排比，节奏铿锵', '用典取意：借诗词史事压缩表达', '词汇雅化：雨称「烟雨」，风称「朔风」', '骈散交替：对仗与散句错落', '意象古典：梅兰竹菊、宫灯、长亭、折柳'],
+        risks: ['文言密度过高，读三行要查字典', '用典不通，典与情节两张皮', '四字格堆满，无长短变化，读来像敲木鱼', '只换词不换骨：白话逻辑穿古装，文白不谐'],
+        tech: '白描 · 意象系统 · 节奏',
+        src: '网络古风与古典白话传统的共性原型',
+      },
+      {
+        name: '爽文体', sub: '网文快节奏的即时满足',
+        tagline: '三句一钩子、十章一打脸——情绪永远向上走，读者追更追得停不下来。',
+        feats: ['章末钩子：每章结尾留悬念或期待', '打脸节拍：压抑 → 蓄势 → 反转 → 爽点，循环推进', '短段落、短句、对话为主，描写从简', '主角视角为主，情绪直给', '反派脸谱化，装逼必被打脸', '升级可视化：数值、称号、排名具象呈现'],
+        risks: ['全程打脸无压抑，爽点通货膨胀', '钩子乱挂不回收，期待感透支', '反派降智，胜利来得廉价', '只爽无逻辑，读者爽完即弃'],
+        tech: '节奏 · 反讽 · 叙事距离',
+        src: '网络文学商业写作的共性原型',
+      },
+      {
+        name: '晋江甜宠', sub: '细腻心理织成的糖',
+        tagline: '两个人心动、试探、拉扯——甜蜜细节拆到毫厘，读者全程姨母笑。',
+        feats: ['心理描写极细：一个眼神拆成三段心理活动', '甜蜜细节：指尖相碰、耳尖发红、偷看被抓包', '拉扯节奏：靠近 → 误会/犹豫 → 再靠近，糖分渐升', '视角多在女主，男主言行留白供读者脑补', '口语化内心独白，吐槽与心动并存', '场景生活化：咖啡馆、地铁、出租屋'],
+        risks: ['糖撒太密：每章都在心动，读者麻木', '心理描写冗长，一个吻前奏三页', '男主只负责帅和宠，人设空心', '拉扯变注水，误会反复横跳'],
+        tech: '叙事距离 · 节奏 · 通感',
+        src: '晋江文学城甜宠文的共性原型',
+      },
+      {
+        name: '悬疑冷峻', sub: '面无表情的叙事',
+        tagline: '短句白描与信息控制的冷感叙事——叙述者越平静，读者的心越被攥紧。',
+        feats: ['短句白描，动词当先，形容词克制', '信息控制：只给线索不给解释，真相层层剥', '冷感：死亡、暴力用平静语调写', '环境烘托：雨夜、旧楼、昏灯、无人街道', '细节伏笔：看似闲笔，后文必回收', '视角受限，读者与侦探同视角猜谜'],
+        risks: ['为冷而冷，装深沉却无信息量', '信息藏得太死，读者无路可猜', '短句通篇到底，节奏反而平', '悬念当谜语，谜底揭晓无铺垫'],
+        tech: '白描 · 冰山留白 · 叙事距离',
+        src: '悬疑类型写作的共性原型',
+      },
+      {
+        name: '乡土淡泊', sub: '风俗画里的深情',
+        tagline: '写乡土人物与吃食风物，深情藏在平淡里——苦也不哭，淡而不寡。',
+        feats: ['平实白描，口语入文，不煽情', '写风物：山水、集市、吃食、手艺，画面感强', '人物温厚，写小人物的生计与悲欢', '淡泊中有深情，痛苦一笔带过，余味悠长', '地方风味：方言、习俗、节气、物产', '节奏舒缓，像散文，不赶情节'],
+        risks: ['淡泊写成寡淡，无细节无画面', '堆方言，注释比正文还长', '美化苦难，把乡土写成田园广告', '抄名家的边城渡口、高邮鸭蛋，不写自己的乡土'],
+        tech: '白描 · 冰山留白 · 节奏',
+        src: '沈从文、汪曾祺系（B 类·已故保护期内，仅提名字）',
+      },
+      {
+        name: '散文诗化', sub: '长句与意象的抒情织体',
+        tagline: '把散文写成诗——长句连绵、意象密集、抒情直给，节奏慢而密度高。',
+        feats: ['长句为主，从句绵延，一段只有两三句', '意象密度高：一句里堆两三个意象', '抒情直给，情绪大于情节', '排比与回环多，音乐性强', '弱化人物行动，放大内心与景物', '词语雅致，多用书面语'],
+        risks: ['意象过密，读者喘不过气', '长句失控，主谓宾散架', '通篇抒情无叙事，情绪悬浮', '排比连绵，读来像机器写诗'],
+        tech: '意象系统 · 通感 · 节奏',
+        src: '散文诗化写作的共性原型',
+      },
+      {
+        name: '轻小说翻译腔', sub: '「呢、哟」的日常感',
+        tagline: '日系轻小说的柔软语气——语气词加省略号，把大事件也说得轻飘飘，日常感是底色。',
+        feats: ['语气助词密集：「呢」「哟」「嘛」「啦」句尾高频', '省略号多：话说到一半，留心理余韵', '日常感：战斗前先聊晚饭，大事小事同温', '心理碎碎念：第一人称内心戏直出', '称谓日系：「学长」「前辈」等直译痕迹', '短对话多，场景生活化：便利店、天台、放学路'],
+        risks: ['语气词滥用：每句都「呢」，像复读机', '省略号当万金油，该说的不说', '翻译腔连语法一起翻：病句不是腔调', '日常感写成流水账，无事件无钩子'],
+        tech: '叙事距离 · 意识流 · 节奏',
+        src: '日本轻小说中文译本的翻译腔原型',
+      },
+      {
+        name: '网抑云丧系', sub: '深夜自嘲的 emo 金句',
+        tagline: '用最丧的话包装最真实的疲惫——自嘲是最后一点体面，深夜是唯一诚实的时间。',
+        feats: ['金句化：一句一梗，适合当签名', '自嘲：「我」「废物」「大概」「也就这样了」', '深夜意象：凌晨四点、月亮、烟、泡面、耳机', '反讽式乐观：用「没事，问题不大」说最丧的事', '第一人称，语气平静到近乎麻木', '短句断句，句号多，叹息感'],
+        risks: ['丧到无意义，只有情绪没有观察', '自嘲变卖惨，读者只觉廉价', '金句批发，丧成流水线', '为赋新词强说愁，无真实细节支撑'],
+        tech: '反讽 · 意象系统 · 节奏',
+        src: '网易云音乐评论区风格的网络原型',
+      },
+      {
+        name: '京味口语', sub: '胡同里的脆生与幽默',
+        tagline: '北京话的脆与损——油盐酱醋里全是世故，损人也损得亲切，市井气里有厚道。',
+        feats: ['口语入文：「您」「得嘞」「甭」、儿化音落笔', '对话推动，人物靠嘴皮子立起来', '市井场景：胡同、茶馆、早点铺、大杂院', '幽默带刺：自嘲与损人并重，话里有机锋', '白描市井百态，写小人物', '节奏脆快：短句接短句，像说相声'],
+        risks: ['儿化音乱加，不合语音规律', '只堆方言词，人物没有性格', '幽默写成贫嘴，通篇抖机灵', '市井气变油滑，失了厚道'],
+        tech: '白描 · 节奏 · 反讽',
+        src: '老舍（A 类可提名字）；王朔（在世作者，仅作风格标签）',
+      },
+      {
+        name: '港风', sub: '霓虹与冷感的都市腔',
+        tagline: '都市冷感的港味——霓虹、电梯、便利店里的孤寂，把爱情与漂泊写成都市的注脚。',
+        feats: ['冷白描：克制短句写都市场景', '都市意象：霓虹、电梯、便利店、天桥、香烟', '距离感：叙述者冷静旁观，情绪不直给', '港味用语：粤语零星入文，或中文直译腔', '金句收尾：段尾一句冷冽的总结', '人物疏离，关系暧昧不明'],
+        risks: ['只放粤语词撑港味，人物情节空心', '冷感写成装酷，信息量为零', '都市意象堆砌：霓虹、雨夜、香烟三件套循环', '金句过剩，通篇都是句号都是戏'],
+        tech: '白描 · 意象系统 · 叙事距离',
+        src: '王家卫、亦舒（在世作者，仅作风格标签）',
+      },
+      {
+        name: '王小波式', sub: '理性荒诞与黑色幽默',
+        tagline: '一本正经地胡说八道——用最讲理的口气讲最荒诞的事，玩笑讲完，认真才浮上来。',
+        feats: ['冷静的痞子叙述者：满口「我」，却句句在讲道理', '荒诞当日常写：反常识逻辑一步步推到尽头', '黑色幽默：苦难、愚昧、权力都用玩笑拆解', '思辨杂文腔：议论随时插进叙事', '数学科学意象：证明、定理、概率、悖论拿来比喻人生', '结尾常收一句诗性的轻'],
+        risks: ['只学脏话与荤段子，丢了思辨内核，痞而不智', '荒诞没有逻辑链：胡扯不是荒诞，是乱写', '议论过量：把小说写成论文，故事停摆', '冷嘲变成刻薄，幽默变质'],
+        tech: '反讽 · 意象系统 · 叙事距离 · 白描',
+        src: '王小波（1997 年逝世，B 类·已故保护期内，仅作风格标签）',
+      },
+    ];
+
+    // ===== 技法地图数据（速查版，完整自检清单见 diaolong-style-atlas 技能）=====
+    const TECHNIQUES = [
+      { name: '白描', def: '不加修饰的动作直陈与物象勾画——「看见什么写什么」，让事实自己说话。', when: '场景交代、动作场面、冷感叙事、市井风物。' },
+      { name: '通感', def: '打通感官的比喻焊接——用触觉写声音、用味觉写颜色，制造陌生又准确的感受。', when: '写情绪、写氛围，需要一句点亮全段的比喻时。' },
+      { name: '意象系统', def: '选一个核心意象贯穿全篇，三现变奏——同一意象在不同情节里负载不同情绪。', when: '想给全文一条隐秘的情感暗线时。' },
+      { name: '冰山留白', def: '只写八分之一——删掉解释与总结，把关键信息藏进潜台词与未说出口的话。', when: '写告别、冲突、悬念，想让读者自己补全时。' },
+      { name: '叙事距离', def: '调整镜头与人物内心的距离——贴脸近距写心理，旁观远距写冷感。', when: '定全篇视角基调，或单场戏的情绪强度时。' },
+      { name: '意识流', def: '随人物思绪自由流转——记忆、联想、独白穿插，时间线打乱但情绪线不断。', when: '写回忆、崩溃、发呆，把内心戏写出流动性时。' },
+      { name: '节奏', def: '长短句交替形成呼吸——短句提速、长句沉缓，段落长短即情绪节拍。', when: '每一段都适用；战斗加速、抒情放缓、结尾收束。' },
+      { name: '反讽', def: '表面与实情的落差——正话反说、装傻充愣、黑色幽默，让读者会心一笑后发凉。', when: '讽刺、荒诞、自嘲，想给文字加一层智性时。' },
+    ];
+
+    // ===== 语言包 =====
+    const zh = {
+      panel: '雕龙',
+      subtitle: '让 AI 写得更像文学，更不像 AI',
+      tabLint: '文笔体检',
+      tabStyles: '风格谱系',
+      tabAtlas: '技法地图',
+      inputPlaceholder: '把要体检的文字粘进来（建议 300 字以上，最多 2 万字）…',
+      langLabel: '语言',
+      langAuto: '自动',
+      langZh: '中文',
+      langEn: '英文',
+      run: '开始体检',
+      runAgain: '重新体检',
+      charCount: '共 {n} 字',
+      emptyTitle: '贴进一段文字，测一测机器味',
+      emptyBody: '体检会给出：句长节奏、副词与感叹号密度、AI 腔词命中、排比与主语重复，以及 P1/P2 分级问题清单。',
+      conclusion: '体检结论',
+      clean: '整体干净，未触发阈值',
+      p1Count: 'P1 问题 {n} 处',
+      p2Count: 'P2 提示 {n} 处',
+      stats: '基础统计',
+      stChars: '字数',
+      stParagraphs: '段落',
+      stSentences: '句子',
+      stAvgLen: '句均长',
+      stStd: '句长波动',
+      stLongest: '最长句',
+      density: '密度指标（每千字）',
+      dAdverb: '副词',
+      dExclaim: '感叹号',
+      dEllipsis: '省略号',
+      dDe: '「的」字',
+      aiFlavor: 'AI 腔词命中',
+      aiFlavorNone: '未命中常见 AI 腔词',
+      parallel: '排比同构',
+      parallelHits: '发现 {n} 处连续同开头句式',
+      parallelNone: '未发现连续排比开头',
+      pronoun: '主语重复',
+      pronounHits: '高频开头「{c}」占 {p}%',
+      issues: '问题清单',
+      issuesNone: '没有触发阈值的问题，文字挺干净。',
+      sevP1: 'P1 · 需处理',
+      sevP2: 'P2 · 可优化',
+      suggestion: '建议',
+      copyReport: '复制体检报告',
+      copyPrompt: '复制改写提示',
+      copied: '已复制',
+      copyFailed: '复制失败，请手动复制',
+      reportTitle: '雕龙文笔体检报告',
+      reportSummary: '结论',
+      toolTitle: '雕龙 · 文笔体检',
+      toolNoData: '未读取到体检数据',
+      toolIssues: '问题摘要',
+      goChat: '带着报告去对话',
+      goChatPrompt: '请根据下面的体检报告帮我改写这段文字：先逐条处理 P1 问题，再酌情优化 P2；保持原意与情节不变，只提升文笔、去机器味。\n\n【体检报告】\n{report}\n\n【原文】\n{text}',
+      styleFeats: '风格画像',
+      styleRisks: '雷区',
+      styleTech: '可配技法',
+      styleSrc: '标签出处',
+      atlasHint: '速查版：每个技法的判别特征、自检清单与组合规则，见 diaolong-style-atlas 技能。',
+      shortSample: '样本较短，指标仅供参考。',
+    };
+    const en = {
+      panel: 'Diaolong',
+      subtitle: 'Make AI write like literature, not like AI',
+      tabLint: 'Prose checkup',
+      tabStyles: 'Style profiles',
+      tabAtlas: 'Technique atlas',
+      inputPlaceholder: 'Paste the text to check (300+ chars recommended, 20k max)…',
+      langLabel: 'Language',
+      langAuto: 'Auto',
+      langZh: 'Chinese',
+      langEn: 'English',
+      run: 'Run checkup',
+      runAgain: 'Run again',
+      charCount: '{n} chars',
+      emptyTitle: 'Paste some text and find the machine-flavor',
+      emptyBody: 'The checkup reports: sentence rhythm, adverb/exclamation density, AI-flavor phrases, parallel openings, subject repetition, and P1/P2 issues.',
+      conclusion: 'Conclusion',
+      clean: 'Clean overall, no thresholds hit',
+      p1Count: '{n} P1 issue(s)',
+      p2Count: '{n} P2 note(s)',
+      stats: 'Basic stats',
+      stChars: 'Chars',
+      stParagraphs: 'Paragraphs',
+      stSentences: 'Sentences',
+      stAvgLen: 'Avg sentence',
+      stStd: 'Len spread',
+      stLongest: 'Longest',
+      density: 'Density (per 1k chars)',
+      dAdverb: 'Adverbs',
+      dExclaim: 'Exclaim',
+      dEllipsis: 'Ellipsis',
+      dDe: '「的」',
+      aiFlavor: 'AI-flavor hits',
+      aiFlavorNone: 'No common AI-flavor phrases',
+      parallel: 'Parallel openings',
+      parallelHits: '{n} run(s) of same-start sentences',
+      parallelNone: 'No parallel openings',
+      pronoun: 'Subject repetition',
+      pronounHits: 'Top opening "{c}" at {p}%',
+      issues: 'Issues',
+      issuesNone: 'No thresholds hit. The text is fairly clean.',
+      sevP1: 'P1 · fix',
+      sevP2: 'P2 · optional',
+      suggestion: 'Suggestion',
+      copyReport: 'Copy report',
+      copyPrompt: 'Copy rewrite prompt',
+      copied: 'Copied',
+      copyFailed: 'Copy failed, copy manually',
+      reportTitle: 'Diaolong prose checkup',
+      reportSummary: 'Summary',
+      toolTitle: 'Diaolong · prose checkup',
+      toolNoData: 'No checkup data found',
+      toolIssues: 'Issue summary',
+      goChat: 'Take report to chat',
+      goChatPrompt: 'Rewrite the passage below according to the checkup report: fix every P1 first, then improve P2 where sensible; keep the meaning and plot intact, only raise the prose and remove the machine flavor.\n\n[Report]\n{report}\n\n[Original text]\n{text}',
+      styleFeats: 'Profile',
+      styleRisks: 'Pitfalls',
+      styleTech: 'Techniques',
+      styleSrc: 'Origin',
+      atlasHint: 'Quick reference. For discriminators, checklists and combos see the diaolong-style-atlas skill.',
+      shortSample: 'Short sample, treat the metrics as rough hints.',
+    };
+
+    // ===== 样式 =====
+    const CSS = [
+      '.dl-root{display:flex;flex-direction:column;height:100%;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);overflow:hidden}',
+      '.dl-head{padding:20px 24px 0;flex:none}',
+      '.dl-title{font-size:18px;font-weight:600;line-height:1.3}',
+      '.dl-sub{color:var(--dsw-alias-label-tertiary);font-size:12px;margin-top:4px}',
+      '.dl-tabs{display:flex;gap:2px;padding:14px 24px 0;border-bottom:1px solid var(--dsw-alias-border-l1);flex:none}',
+      '.dl-tab{padding:8px 14px;font-size:13px;color:var(--dsw-alias-label-secondary);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;font-family:inherit}',
+      '.dl-tab:hover{color:var(--dsw-alias-label-primary)}',
+      '.dl-tab-on{color:var(--dsw-alias-label-primary);border-bottom-color:var(--dsw-alias-brand-primary);font-weight:600}',
+      '.dl-body{flex:1;min-height:0;overflow:auto}',
+      '.dl-lint{display:flex;gap:14px;padding:16px 24px;min-height:100%;box-sizing:border-box}',
+      '.dl-lint-left{flex:0 0 42%;display:flex;flex-direction:column;gap:10px;min-width:280px}',
+      '.dl-lint-right{flex:1;min-width:0}',
+      '.dl-textarea{flex:1;resize:none;background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:12px;font-size:13px;line-height:1.7;color:var(--dsw-alias-label-primary);font-family:inherit;outline:none}',
+      '.dl-textarea:focus{border-color:var(--dsw-alias-brand-primary)}',
+      '.dl-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.dl-char-count{font-size:12px;color:var(--dsw-alias-label-tertiary);margin-right:auto}',
+      '.dl-lang-label{font-size:12px;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;gap:6px}',
+      '.dl-select{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:6px 8px;color:var(--dsw-alias-label-primary);font-size:13px;font-family:inherit;outline:none}',
+      '.dl-btn{background:var(--dsw-alias-brand-primary);color:#fff;border:none;border-radius:6px;padding:8px 16px;font-size:13px;cursor:pointer;font-family:inherit}',
+      '.dl-btn:disabled{opacity:.45;cursor:not-allowed}',
+      '.dl-btn-ghost{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit}',
+      '.dl-btn-ghost:hover{border-color:var(--dsw-alias-border-l2)}',
+      '.dl-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:260px;gap:8px;color:var(--dsw-alias-label-tertiary)}',
+      '.dl-empty-title{font-size:15px;color:var(--dsw-alias-label-secondary);font-weight:600}',
+      '.dl-empty-body{font-size:12px;max-width:420px;text-align:center;line-height:1.7}',
+      '.dl-report{display:flex;flex-direction:column;gap:14px;padding-bottom:24px}',
+      '.dl-report-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}',
+      '.dl-chip{display:inline-block;margin:3px 4px 3px 0;padding:2px 9px;border-radius:999px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);font-size:12px;color:var(--dsw-alias-label-secondary)}',
+      '.dl-chip-ok{color:var(--dsw-alias-state-success-primary);border-color:transparent;background:var(--dsw-alias-bg-layer-2)}',
+      '.dl-chip-err{background:var(--dsw-alias-state-error-primary);color:#fff;border-color:transparent}',
+      '.dl-chip-warn{background:var(--dsw-alias-state-warn-primary);color:#fff;border-color:transparent}',
+      '.dl-sec-title{font-size:13px;font-weight:600;margin:6px 0 8px;color:var(--dsw-alias-label-secondary)}',
+      '.dl-kv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}',
+      '.dl-kv{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:8px 12px}',
+      '.dl-kv-n{font-size:15px;font-weight:600}',
+      '.dl-kv-l{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:2px}',
+      '.dl-bar-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12px}',
+      '.dl-bar-name{width:70px;color:var(--dsw-alias-label-secondary);flex:none}',
+      '.dl-bar-track{flex:1;height:8px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);overflow:hidden}',
+      '.dl-bar-fill{height:100%;border-radius:4px;background:var(--dsw-alias-brand-primary);min-width:2px}',
+      '.dl-bar-fill-warn{background:var(--dsw-alias-state-warn-primary)}',
+      '.dl-bar-fill-err{background:var(--dsw-alias-state-error-primary)}',
+      '.dl-bar-num{width:64px;text-align:right;color:var(--dsw-alias-label-tertiary);flex:none}',
+      '.dl-note{font-size:12px;color:var(--dsw-alias-label-tertiary)}',
+      '.dl-issue{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px 12px;margin:8px 0;background:var(--dsw-alias-bg-layer-1)}',
+      '.dl-issue-p1{border-left:3px solid var(--dsw-alias-state-error-primary)}',
+      '.dl-issue-p2{border-left:3px solid var(--dsw-alias-state-warn-primary)}',
+      '.dl-sev{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;margin-right:8px}',
+      '.dl-sev-p1{background:var(--dsw-alias-state-error-primary);color:#fff}',
+      '.dl-sev-p2{background:var(--dsw-alias-state-warn-primary);color:#fff}',
+      '.dl-rule{font-size:13px;font-weight:600;display:inline}',
+      '.dl-detail{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:4px;line-height:1.6}',
+      '.dl-sugg{font-size:12px;color:var(--dsw-alias-label-secondary);margin-top:4px;line-height:1.6}',
+      '.dl-sugg b{color:var(--dsw-alias-label-primary)}',
+      '.dl-actions{display:flex;gap:8px;flex-wrap:wrap}',
+      '.dl-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:16px 24px 24px}',
+      '.dl-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:14px;display:flex;flex-direction:column}',
+      '.dl-style-name{font-size:14px;font-weight:600}',
+      '.dl-style-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-left:6px;font-weight:400}',
+      '.dl-style-tag{font-size:12px;color:var(--dsw-alias-label-secondary);margin:6px 0 10px;line-height:1.7}',
+      '.dl-ul{margin:0 0 8px;padding-left:16px;font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.8}',
+      '.dl-style-meta{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-top:4px;line-height:1.7}',
+      '.dl-style-foot{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:10px}',
+      '.dl-atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:16px 24px 24px}',
+      '.dl-atlas-def{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.8;margin:6px 0}',
+      '.dl-atlas-when{font-size:11px;color:var(--dsw-alias-label-tertiary);line-height:1.7}',
+      '.dlt-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:14px;background:var(--dsw-alias-bg-layer-1);font-size:13px;max-width:640px}',
+      '.dlt-title{font-weight:600;font-size:14px;margin-bottom:6px}',
+      '.dlt-sum{font-size:13px;color:var(--dsw-alias-label-secondary);line-height:1.7;margin-bottom:8px}',
+    ].join('\n');
+
+    // ===== 报告构建 =====
+    function buildMarkdownReport(t, report) {
+      const lines = [];
+      lines.push('# ' + t('reportTitle'));
+      lines.push('');
+      lines.push('**' + t('reportSummary') + '**：' + report.summary);
+      lines.push('');
+      lines.push('**' + t('stats') + '**：' + t('stChars') + ' ' + report.stats.charCount + ' · ' + t('stParagraphs') + ' ' + report.stats.paragraphCount + ' · ' + t('stSentences') + ' ' + report.stats.sentenceCount + ' · ' + t('stAvgLen') + ' ' + report.stats.avgSentenceLen + ' · ' + t('stLongest') + ' ' + report.stats.longestSentenceLen);
+      lines.push('');
+      lines.push('**' + t('density') + '**：' + t('dAdverb') + ' ' + report.density.adverbPerThousand + ' · ' + t('dExclaim') + ' ' + report.density.exclamationPerThousand + ' · ' + t('dEllipsis') + ' ' + report.density.ellipsisPerThousand + (report.lang === 'zh' ? ' · ' + t('dDe') + ' ' + report.density.dePerThousand : ''));
+      if (report.aiFlavor && report.aiFlavor.length) {
+        lines.push('');
+        lines.push('**' + t('aiFlavor') + '**：' + report.aiFlavor.map(function (f) { return f.phrase + ' ×' + f.count; }).join('、'));
+      }
+      if (report.issues && report.issues.length) {
+        lines.push('');
+        lines.push('**' + t('issues') + '**');
+        report.issues.forEach(function (it) {
+          lines.push('- [' + it.severity + '] ' + it.rule + '——' + it.detail + ' ' + t('suggestion') + '：' + it.suggestion);
+        });
+      }
+      return lines.join('\n');
+    }
+
+    function copyText(text, key, setCopied) {
+      const done = function (ok) {
+        setCopied(ok ? key : 'copyFailed');
+        setTimeout(function () { setCopied(''); }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+      } else {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done(true);
+        } catch (e) { done(false); }
+      }
+    }
+
+    // ===== 组件 =====
+    function PanelIcon() {
+      return h('svg', {
+        width: 18, height: 18, viewBox: '0 0 64 64', 'aria-hidden': true,
+        style: { display: 'block' },
+      },
+        h('path', { d: 'M12 50 C 24 32, 38 20, 52 12', stroke: 'currentColor', strokeWidth: 7, fill: 'none', strokeLinecap: 'round' }),
+        h('rect', { x: 44, y: 42, width: 10, height: 10, rx: 1.5, fill: '#c34b4b' }));
+    }
+
+    function DensityBar({ t, labelKey, value, p2, p1 }) {
+      const cls = value >= (p1 || Infinity) ? 'dl-bar-fill dl-bar-fill-err' : value >= p2 ? 'dl-bar-fill dl-bar-fill-warn' : 'dl-bar-fill';
+      const max = Math.max(p2, value);
+      return h('div', { className: 'dl-bar-row' },
+        h('span', { className: 'dl-bar-name' }, t(labelKey)),
+        h('div', { className: 'dl-bar-track' }, h('div', { className: cls, style: { width: Math.max(2, Math.round(100 * value / max)) + '%' } })),
+        h('span', { className: 'dl-bar-num' }, String(value)));
+    }
+
+    function ReportView({ t, report, copied, setCopied }) {
+      const issues = report.issues || [];
+      const p1 = issues.filter(function (i) { return i.severity === 'P1'; }).length;
+      const p2 = issues.filter(function (i) { return i.severity === 'P2'; }).length;
+      const densityRules = [
+        { key: 'adverbPerThousand', label: 'dAdverb', p2: 10, p1: 18 },
+        { key: 'exclamationPerThousand', label: 'dExclaim', p2: 8, p1: 20 },
+        { key: 'ellipsisPerThousand', label: 'dEllipsis', p2: 10, p1: 20 },
+      ];
+      if (report.lang === 'zh') densityRules.push({ key: 'dePerThousand', label: 'dDe', p2: 60, p1: 90 });
+      return h('div', { className: 'dl-report' },
+        h('div', { className: 'dl-report-head' },
+          p1 ? h('span', { className: 'dl-chip dl-chip-err' }, t('p1Count').replace('{n}', String(p1))) : null,
+          p2 ? h('span', { className: 'dl-chip dl-chip-warn' }, t('p2Count').replace('{n}', String(p2))) : null,
+          (!p1 && !p2) ? h('span', { className: 'dl-chip dl-chip-ok' }, t('clean')) : null,
+          report.stats.charCount < 100 ? h('span', { className: 'dl-note' }, t('shortSample')) : null),
+        h('div', null,
+          h('div', { className: 'dl-sec-title' }, t('stats')),
+          h('div', { className: 'dl-kv-grid' },
+            h('div', { className: 'dl-kv' }, h('div', { className: 'dl-kv-n' }, String(report.stats.charCount)), h('div', { className: 'dl-kv-l' }, t('stChars'))),
+            h('div', { className: 'dl-kv' }, h('div', { className: 'dl-kv-n' }, String(report.stats.paragraphCount)), h('div', { className: 'dl-kv-l' }, t('stParagraphs'))),
+            h('div', { className: 'dl-kv' }, h('div', { className: 'dl-kv-n' }, String(report.stats.sentenceCount)), h('div', { className: 'dl-kv-l' }, t('stSentences'))),
+            h('div', { className: 'dl-kv' }, h('div', { className: 'dl-kv-n' }, String(report.stats.avgSentenceLen)), h('div', { className: 'dl-kv-l' }, t('stAvgLen'))),
+            h('div', { className: 'dl-kv' }, h('div', { className: 'dl-kv-n' }, String(report.stats.sentenceLenStdDev)), h('div', { className: 'dl-kv-l' }, t('stStd'))),
+            h('div', { className: 'dl-kv' }, h('div', { className: 'dl-kv-n' }, String(report.stats.longestSentenceLen)), h('div', { className: 'dl-kv-l' }, t('stLongest')))),
+          h('div', { className: 'dl-sec-title' }, t('density')),
+          densityRules.map(function (r) { return h(DensityBar, { key: r.key, t: t, labelKey: r.label, value: report.density[r.key], p2: r.p2, p1: r.p1 }); }),
+          h('div', { className: 'dl-sec-title' }, t('aiFlavor')),
+          (report.aiFlavor && report.aiFlavor.length)
+            ? h('div', null, report.aiFlavor.map(function (f) { return h('span', { key: f.phrase, className: 'dl-chip' }, f.phrase + ' ×' + f.count); }))
+            : h('div', { className: 'dl-note' }, t('aiFlavorNone')),
+          h('div', { className: 'dl-sec-title' }, t('parallel')),
+          report.parallelRuns > 0
+            ? h('div', { className: 'dl-note' }, t('parallelHits').replace('{n}', String(report.parallelRuns)))
+            : h('div', { className: 'dl-note' }, t('parallelNone')),
+          h('div', { className: 'dl-sec-title' }, t('pronoun')),
+          report.pronounStarts && report.pronounStarts.ratio > 0
+            ? h('div', { className: 'dl-note' }, t('pronounHits').replace('{c}', report.pronounStarts.top).replace('{p}', String(report.pronounStarts.ratio)))
+            : h('div', { className: 'dl-note' }, t('parallelNone'))),
+        h('div', null,
+          h('div', { className: 'dl-sec-title' }, t('issues')),
+          issues.length
+            ? h('div', null, issues.map(function (it, idx) {
+              return h('div', { key: idx, className: 'dl-issue' + (it.severity === 'P1' ? ' dl-issue-p1' : ' dl-issue-p2') },
+                h('div', null,
+                  h('span', { className: 'dl-sev' + (it.severity === 'P1' ? ' dl-sev-p1' : ' dl-sev-p2') }, it.severity === 'P1' ? t('sevP1') : t('sevP2')),
+                  h('span', { className: 'dl-rule' }, it.rule)),
+                h('div', { className: 'dl-detail' }, it.detail),
+                h('div', { className: 'dl-sugg' }, h('b', null, t('suggestion') + '：'), it.suggestion));
+            }))
+            : h('div', { className: 'dl-note' }, t('issuesNone'))),
+        h('div', { className: 'dl-actions' },
+          h('button', { className: 'dl-btn-ghost', onClick: function () { copyText(buildMarkdownReport(t, report), 'report', setCopied); } }, copied === 'report' ? t('copied') : t('copyReport')),
+          h('button', { className: 'dl-btn-ghost', onClick: function () { copyText(t('goChatPrompt').replace('{report}', buildMarkdownReport(t, report)).replace('{text}', '（在这里粘贴原文）'), 'chat', setCopied); } }, copied === 'chat' ? t('copied') : t('goChat'))),
+        copied === 'copyFailed' ? h('div', { className: 'dl-note' }, t('copyFailed')) : null);
+    }
+
+    function LintTab({ t }) {
+      const [text, setText] = useState('');
+      const [lang, setLang] = useState('auto');
+      const [report, setReport] = useState(null);
+      const [copied, setCopied] = useState('');
+      return h('div', { className: 'dl-lint' },
+        h('div', { className: 'dl-lint-left' },
+          h('textarea', {
+            className: 'dl-textarea', placeholder: t('inputPlaceholder'), value: text,
+            onChange: function (e) { setText(e.target.value.slice(0, 20000)); },
+          }),
+          h('div', { className: 'dl-row' },
+            h('span', { className: 'dl-char-count' }, t('charCount').replace('{n}', String(text.length))),
+            h('label', { className: 'dl-lang-label' }, t('langLabel'),
+              h('select', { className: 'dl-select', value: lang, onChange: function (e) { setLang(e.target.value); } },
+                h('option', { value: 'auto' }, t('langAuto')),
+                h('option', { value: 'zh' }, t('langZh')),
+                h('option', { value: 'en' }, t('langEn')))),
+            h('button', {
+              className: 'dl-btn', disabled: !text.trim(),
+              onClick: function () { setReport(analyzeProse(text, { lang: lang })); },
+            }, report ? t('runAgain') : t('run')))),
+        h('div', { className: 'dl-lint-right' },
+          report
+            ? h(ReportView, { t: t, report: report, copied: copied, setCopied: setCopied })
+            : h('div', { className: 'dl-empty' },
+              h('div', { className: 'dl-empty-title' }, t('emptyTitle')),
+              h('div', { className: 'dl-empty-body' }, t('emptyBody')))));
+    }
+
+    function StylesTab({ t }) {
+      const [copied, setCopied] = useState('');
+      return h('div', null,
+        h('div', { className: 'dl-styles' },
+          STYLES.map(function (s) {
+            const prompt = '请以「' + s.name + '（' + s.sub + '）」风格改写下面的文字。\n风格画像：' + s.feats.slice(0, 4).join('；') + '。\n雷区提醒：' + s.risks.slice(0, 2).join('；') + '。\n要求：原创表达，不模仿任何在世或保护期内作者的原句；保持内容原意。\n\n待改写文字：\n（在此粘贴）';
+            return h('div', { key: s.name, className: 'dl-card' },
+              h('div', null,
+                h('span', { className: 'dl-style-name' }, s.name),
+                h('span', { className: 'dl-style-sub' }, s.sub)),
+              h('div', { className: 'dl-style-tag' }, s.tagline),
+              h('div', { className: 'dl-sec-title' }, t('styleFeats')),
+              h('ul', { className: 'dl-ul' }, s.feats.map(function (f, i) { return h('li', { key: i }, f); })),
+              h('div', { className: 'dl-sec-title' }, t('styleRisks')),
+              h('ul', { className: 'dl-ul' }, s.risks.map(function (r, i) { return h('li', { key: i }, r); })),
+              h('div', { className: 'dl-style-meta' }, t('styleTech') + '：' + s.tech),
+              h('div', { className: 'dl-style-meta' }, t('styleSrc') + '：' + s.src),
+              h('div', { className: 'dl-style-foot' },
+                h('span', null),
+                h('button', { className: 'dl-btn-ghost', onClick: function () { copyText(prompt, s.name, setCopied); } }, copied === s.name ? t('copied') : t('copyPrompt'))));
+          })),
+        copied === 'copyFailed' ? h('div', { className: 'dl-note', style: { padding: '0 24px 16px' } }, t('copyFailed')) : null);
+    }
+
+    function AtlasTab({ t }) {
+      return h('div', null,
+        h('div', { className: 'dl-atlas' },
+          TECHNIQUES.map(function (x) {
+            return h('div', { key: x.name, className: 'dl-card' },
+              h('span', { className: 'dl-style-name' }, x.name),
+              h('div', { className: 'dl-atlas-def' }, x.def),
+              h('div', { className: 'dl-atlas-when' }, x.when));
+          })),
+        h('div', { className: 'dl-note', style: { padding: '0 24px 16px' } }, t('atlasHint')));
+    }
+
+    function Panel({ t }) {
+      const [tab, setTab] = useState('lint');
+      return h('div', { className: 'dl-root' },
+        h('div', { className: 'dl-head' },
+          h('div', { className: 'dl-title' }, t('panel')),
+          h('div', { className: 'dl-sub' }, t('subtitle'))),
+        h('div', { className: 'dl-tabs', role: 'tablist' },
+          h('button', { className: tab === 'lint' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'lint', onClick: function () { setTab('lint'); } }, t('tabLint')),
+          h('button', { className: tab === 'styles' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'styles', onClick: function () { setTab('styles'); } }, t('tabStyles')),
+          h('button', { className: tab === 'atlas' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'atlas', onClick: function () { setTab('atlas'); } }, t('tabAtlas'))),
+        h('div', { className: 'dl-body' },
+          tab === 'lint' ? h(LintTab, { t: t }) : tab === 'styles' ? h(StylesTab, { t: t }) : h(AtlasTab, { t: t })));
+    }
+
+    function extractReport(props) {
+      if (!props) return null;
+      const v = props.value || props.result || props.data;
+      if (v && typeof v === 'object' && Array.isArray(v.issues) && v.stats) return v;
+      const a = props.args;
+      if (a && typeof a === 'object' && Array.isArray(a.issues) && a.stats) return a;
+      return null;
+    }
+
+    function LintToolView({ t, props }) {
+      const report = extractReport(props);
+      const [copied, setCopied] = useState('');
+      if (!report) {
+        return h('div', { className: 'dlt-card' },
+          h('div', { className: 'dlt-title' }, t('toolTitle')),
+          h('div', { className: 'dlt-sum' }, t('toolNoData')));
+      }
+      const issues = report.issues || [];
+      const p1 = issues.filter(function (i) { return i.severity === 'P1'; }).length;
+      const p2 = issues.filter(function (i) { return i.severity === 'P2'; }).length;
+      return h('div', { className: 'dlt-card' },
+        h('div', { className: 'dlt-title' }, t('toolTitle')),
+        h('div', { className: 'dlt-sum' }, report.summary),
+        h('div', null,
+          p1 ? h('span', { className: 'dl-chip dl-chip-err' }, t('p1Count').replace('{n}', String(p1))) : null,
+          p2 ? h('span', { className: 'dl-chip dl-chip-warn' }, t('p2Count').replace('{n}', String(p2))) : null,
+          (!p1 && !p2) ? h('span', { className: 'dl-chip dl-chip-ok' }, t('clean')) : null),
+        issues.length
+          ? h('div', null,
+            h('div', { className: 'dl-sec-title' }, t('toolIssues')),
+            issues.slice(0, 5).map(function (it, idx) {
+              return h('div', { key: idx, className: 'dl-issue' + (it.severity === 'P1' ? ' dl-issue-p1' : ' dl-issue-p2') },
+                h('div', null,
+                  h('span', { className: 'dl-sev' + (it.severity === 'P1' ? ' dl-sev-p1' : ' dl-sev-p2') }, it.severity === 'P1' ? t('sevP1') : t('sevP2')),
+                  h('span', { className: 'dl-rule' }, it.rule)),
+                h('div', { className: 'dl-sugg' }, h('b', null, t('suggestion') + '：'), it.suggestion));
+            }))
+          : null,
+        h('div', { className: 'dl-actions', style: { marginTop: 10 } },
+          h('button', { className: 'dl-btn-ghost', onClick: function () { copyText(buildMarkdownReport(t, report), 'tool', setCopied); } }, copied === 'tool' ? t('copied') : t('copyReport'))));
+    }
+
+    // ===== 入口 =====
+    function apply(ctx) {
+      ctx.effect(function () {
+        const tag = document.createElement('style');
+        tag.dataset.plugin = PKG;
+        tag.textContent = CSS;
+        document.head.append(tag);
+        return function () { tag.remove(); };
+      }, PKG + ': styles');
+      ctx.effect(function () { return ctx.locale.register(NS, { zh: zh, en: en }); }, PKG + ': locale');
+      const t = ctx.locale.bind(NS);
+      ctx.slots.inject('sidebar.panellist', function () {
+        return ctx.slots.register({
+          name: 'sidebar.panellist', id: 'diaolong', order: 26,
+          label: function () { return t('panel'); },
+        }, PanelIcon);
+      });
+      ctx.slots.inject('main', function () {
+        return ctx.slots.register({ name: 'main', key: 'diaolong' }, function () { return h(Panel, { t: t }); });
+      });
+      ctx.slots.inject('tool.call.toolview', function () {
+        return ctx.slots.register({ name: 'tool.call.toolview', key: 'diaolong_lint' }, function (props) { return h(LintToolView, { t: t, props: props }); });
+      });
+    }
+
+    return { inject: ['slots', 'locale'], apply: apply };
+  },
+});

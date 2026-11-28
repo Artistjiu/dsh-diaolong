@@ -1,13 +1,14 @@
 {
   "name": "dsh-diaolong",
   "version": "0.1.0",
-  "description": "雕龙 — DSH 文学素养插件：技法地图、热门文风谱系、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）、文学性审校与 diaolong_lint 文笔体检工具，让 AI 写得更像文学、更不像 AI。",
+  "description": "雕龙 — DSH 文学素养插件：技法地图、13 种热门文风谱系、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）、文学性审校、diaolong_lint 文笔体检工具与雕龙 UI 面板，让 AI 写得更像文学、更不像 AI。",
   "type": "module",
   "license": "MIT",
   "icon": "./icon.svg",
   "main": "index.js",
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./package.json": "./package.json"
   },
   "engines": {
@@ -22,6 +23,7 @@
   "dependencies": {},
   "files": [
     "index.js",
+    "client.js",
     "skills_install.js",
     "prose_lint.js",
     "skills/",
@@ -48,6 +50,11 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": []
     }
   }
 }

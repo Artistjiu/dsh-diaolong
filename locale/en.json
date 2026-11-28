@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Diaolong · Literary craft",
-    "description": "A style atlas, popular style profiles, author technique dossiers (Mao Dun / Nobel laureates and influential writers), literary critique skills, and a diaolong_lint prose-health tool: dissect baimiao, synaesthesia, iceberg theory, and magical realism, detect AI-flavored phrasing, and help AI write like literature instead of like AI.",
+    "description": "A style atlas, 13 popular style profiles (incl. wenyi literary-illness, student naivete, Wang Xiaobo-esque), author technique dossiers (Mao Dun / Nobel laureates and influential writers), literary critique skills, a diaolong_lint prose-health tool, and the Diaolong UI panel: dissect baimiao, synaesthesia, iceberg theory, and magical realism, detect AI-flavored phrasing, and help AI write like literature instead of like AI.",
     "detail": "docs/DETAIL.en.md"
   }
 }
