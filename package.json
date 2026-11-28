@@ -1,0 +1,49 @@
+{
+  "name": "dsh-diaolong",
+  "version": "0.1.0",
+  "description": "雕龙 — DSH 文学素养插件：技法地图、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）与文学性审校，让 AI 写得更像文学、更不像 AI。",
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=18",
+    "dsh": ">=0.1.7 <0.3"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/dsh": ">=0.1.7 <0.3"
+  },
+  "dependencies": {},
+  "files": [
+    "index.js",
+    "skills/",
+    "locale/",
+    "docs/",
+    "icon.svg",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "cordis.patch.yml"
+  ],
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "literature",
+    "literary",
+    "writing",
+    "style",
+    "skill",
+    "文学",
+    "写作",
+    "文笔"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

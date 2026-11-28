@@ -1,0 +1,35 @@
+# English Author Technique Dossiers · Master List
+
+Scope (user-decided): **Nobel Prize laureates and other influential writers**, English-language branch. Quality first: a dossier that teaches three to five techniques beats a list of a hundred names.
+
+- ✅ = dossier built
+- ⬜ = expansion queue (build on demand)
+
+## Built dossiers
+
+| Author | Tier | Notes |
+|--------|------|-------|
+| Ernest Hemingway | A/B mixed · quotations limited to pre-1928 public-domain works | ✅ `hemingway.md` |
+
+## Nobel laureates & influential writers (expansion queue)
+
+| Author | Tier note |
+|--------|-----------|
+| William Faulkner | B (d. 1962) |
+| Virginia Woolf | A (d. 1941; many works pre-1928 PD) |
+| James Joyce | B (d. 1941) |
+| Toni Morrison | C (living → B after 2019; d. 2019, treat as B) |
+| Gabriel García Márquez | B (d. 2014; Spanish-language, include on request) |
+| Anton Chekhov | A |
+| Gustave Flaubert | A |
+| Jorge Luis Borges | B (d. 1986; Spanish-language, include on request) |
+| Flannery O'Connor | B (d. 1964) |
+| Raymond Carver | B (d. 1988) |
+| Alice Munro | C (living) |
+| Kazuo Ishiguro | C (living) |
+
+## New dossier workflow
+
+1. Determine the tier (A/B/C); when unsure, apply the stricter tier.
+2. Fill `_template-en.md`, save as `authors/en/<slug>.md`.
+3. Mark the author ✅ in this list with tier note.

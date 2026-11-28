@@ -1,0 +1,6 @@
+# dsh-diaolong bundle patch — 安装时并入 profile 的补丁树。
+# 插件行本身不含配置：index.js 的 apply() 在启动时把包内 skills/diaolong-*
+# 幂等落盘到 <dshHome>/skills/，由 DSH 技能加载器发现。
+- insert:
+    - id: diaolong-installer
+      name: dsh-diaolong

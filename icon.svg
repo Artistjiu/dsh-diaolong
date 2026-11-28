@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Diaolong icon">
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7F2E7"/>
+      <stop offset="1" stop-color="#EFE7D3"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#23272E"/>
+      <stop offset="1" stop-color="#3A4150"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#paper)"/>
+  <rect x="10" y="10" width="492" height="492" rx="88" fill="none" stroke="#D8CDB2" stroke-width="6"/>
+  <!-- 主笔：自左下向右上的一笔，由粗渐细（抽象龙形） -->
+  <path d="M112 384 C 150 396, 186 388, 210 352 C 234 316, 236 272, 222 236 C 214 214, 210 200, 218 178"
+        fill="none" stroke="url(#ink)" stroke-width="72" stroke-linecap="round"/>
+  <!-- 飞白：细笔带出的余势 -->
+  <path d="M218 178 C 240 150, 286 128, 342 116 C 366 111, 388 108, 412 102"
+        fill="none" stroke="url(#ink)" stroke-width="18" stroke-linecap="round"/>
+  <!-- 笔点 -->
+  <circle cx="344" cy="196" r="12" fill="#23272E"/>
+  <!-- 朱砂印 -->
+  <rect x="326" y="342" width="76" height="76" rx="14" fill="#C03A2B" opacity="0.92"/>
+  <text x="364" y="398" font-family="serif" font-size="52" fill="#F7F2E7" text-anchor="middle">文</text>
+</svg>
