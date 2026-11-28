@@ -1,7 +1,7 @@
 {
   "name": "dsh-diaolong",
-  "version": "0.1.0",
-  "description": "雕龙 — DSH 文学素养插件：技法地图、13 种热门文风谱系、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）、文学性审校、diaolong_lint 文笔体检工具与雕龙 UI 面板，让 AI 写得更像文学、更不像 AI。",
+  "version": "0.3.0",
+  "description": "雕龙 — DSH 文学素养插件：技法地图（16 种）、热门文风谱系（20 种）、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）、文学性审校、公文官话专区、diaolong_lint 文笔体检与 diaolong_convert 风格/技法/公文档案调用工具、雕龙 UI 面板（一键直出改写），让 AI 写得更像文学、更不像 AI。",
   "type": "module",
   "license": "MIT",
   "icon": "./icon.svg",
@@ -18,6 +18,7 @@
   "peerDependencies": {
     "@deepseek-ai/cordis": "~4.0.4 || ~4.1.0 || ~4.2.0-alpha.1",
     "@deepseek-ai/dsh-tools": ">=0.2.0-rc.2 || >=0.2.1-0 || >=0.2.2-0 || >=0.2.3-0",
+    "@deepseek-ai/dsh-typert-protocol": ">=0.2.2-rc.5",
     "@deepseek-ai/schemastery": "~3.18.4 || ~3.19.0 || ~3.20.0-alpha.1"
   },
   "dependencies": {},
@@ -26,6 +27,7 @@
     "client.js",
     "skills_install.js",
     "prose_lint.js",
+    "converter.js",
     "skills/",
     "locale/",
     "docs/",
@@ -43,6 +45,8 @@
     "writing",
     "style",
     "skill",
+    "gongwen",
+    "officialese",
     "文学",
     "写作",
     "文笔"

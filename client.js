@@ -340,7 +340,7 @@ function analyzeProse(text, options = {}) {
     // ===== 风格谱系数据（与 skills/diaolong-style-profiles 同步维护）=====
     const STYLES = [
       {
-        name: '文青病 · 青春疼痛', sub: '张嘉佳式江南文笔',
+        name: '文青病 · 青春疼痛', key: '文青病', sub: '张嘉佳式江南文笔',
         tagline: '金句化短句包裹的精致感伤——把告别与成长写成一场雨，少年人用中年口吻怀念青春。',
         feats: ['短句成段，一段一句，句句直奔金句', '万物拟人：雨、路灯、旧城、时光都有心事', '时间词偏爱「那年」「后来」「很多年后」', '意象固定：雨天、路灯、便利店、绿皮火车、旧城街角', '比喻密集，宁可漂亮不肯平庸', '情绪故作沧桑，小事也写成大事'],
         risks: ['金句接龙：每句都想出圈，结果句句不出圈', '只写雨写灯不写人，情绪悬空', '二十岁写「历尽千帆」，沧桑感与年龄错位', '雨天路灯用到烂，意象失去新鲜度'],
@@ -356,7 +356,7 @@ function analyzeProse(text, options = {}) {
         src: '校园网文与新人练笔的共性原型',
       },
       {
-        name: '古风文', sub: '半文半白的古典腔',
+        name: '古风文', key: '古风', sub: '半文半白的古典腔',
         tagline: '把白话装进旧衣裳——半文半白、四字成阵、用典取意，靠韵律与雅词撑起画面。',
         feats: ['半文半白：文言虚词点缀白话', '四字格密集：成语与自造四字排比，节奏铿锵', '用典取意：借诗词史事压缩表达', '词汇雅化：雨称「烟雨」，风称「朔风」', '骈散交替：对仗与散句错落', '意象古典：梅兰竹菊、宫灯、长亭、折柳'],
         risks: ['文言密度过高，读三行要查字典', '用典不通，典与情节两张皮', '四字格堆满，无长短变化，读来像敲木鱼', '只换词不换骨：白话逻辑穿古装，文白不谐'],
@@ -443,6 +443,54 @@ function analyzeProse(text, options = {}) {
         tech: '反讽 · 意象系统 · 叙事距离 · 白描',
         src: '王小波（1997 年逝世，B 类·已故保护期内，仅作风格标签）',
       },
+      {
+        name: '武侠江湖', sub: '快意恩仇与招式美学',
+        tagline: '一剑一酒一江湖——恩仇分明、义气当先，招式写出诗意，江湖即人情。',
+        feats: ['招式具名具象：剑法掌法有名字、有来历、有画面', '打斗拆招过招：攻守往来看得清，一招一式有节奏', '义气立身：结拜、托付、以命相酬，江湖规矩比武功更重', '快意恩仇：有仇必报、有恩必还，行事干脆不拖泥带水', '江湖生态：门派、客栈、镖局、武林大会，自成一方世界', '人物反差：高手隐于市井，大恶或藏大义'],
+        risks: ['打斗写成招式名流水账，只有名字没有画面', '义气喊成口号，人物没付过真代价', '门派设定贪多，读者记不住谁是谁', '半文半白串味：白话里硬塞文言，读来夹生'],
+        tech: '白描 · 节奏 · 意象系统',
+        src: '金庸、古龙（均 B 类·已故保护期内，仅作风格标签）',
+      },
+      {
+        name: '玄幻仙侠', sub: '境界体系与逆天改命',
+        tagline: '修仙问道、层层登天——机缘与危机并重，主角以凡躯逆天改命，爽感与世界并进。',
+        feats: ['境界体系清晰：从炼气到飞升，每层有差距感与突破仪式', '机缘奇遇：秘境、传承、天材地宝，奇遇必伴随风险', '逆天改命：出身低微的主角，一步步撼动天命与门阀', '功法法宝具名：功法、法宝、灵药有名有级，来历可考', '斗法场面：神通对轰、法宝相克，斗智斗法并重', '升级可视化：突破即蜕变，实力提升立竿见影'],
+        risks: ['境界沦为数字游戏：只会堆等级，没有剧情推动', '机缘全靠捡：无风险无代价，得来全不费工夫', '功法名轰炸：名词堆砌，打斗画面空白', '世界观失控：设定名词淹没了故事本身'],
+        tech: '节奏 · 意象系统 · 白描',
+        src: '网络玄幻仙侠文学的共性原型',
+      },
+      {
+        name: '都市治愈', sub: '深夜食堂式的烟火气',
+        tagline: '深夜一盏灯、一碗热汤——写平凡人的微光，慢节奏里全是生活本身的温柔。',
+        feats: ['烟火气场景：小饭馆、深夜便利店、旧居民楼、菜市场', '平凡人微光：主角是小人物，困境普通，温暖也普通', '吃食入文：一碗面、一锅汤、一盘菜，滋味里有人情', '慢节奏：情节淡、细节足，一段饭可以写满一章', '对话清淡：话不多，句句有温度', '治愈内核：不解决大问题，只给一个喘息的夜晚'],
+        risks: ['治愈变鸡汤：道理讲得太多，故事讲得太少', '烟火气堆砌：只写吃食不写人，店是暖的，客是空的', '慢节奏拖成流水账，一章下来无事发生', '温情泛滥：人人皆善，世界失真'],
+        tech: '白描 · 冰山留白 · 节奏',
+        src: '「深夜食堂」式治愈叙事的共性原型',
+      },
+      {
+        name: '民国风情', sub: '华丽苍凉的海派质感',
+        tagline: '旗袍、电车、石库门——繁华里透着苍凉，细节密到发亮，世故人心都在琐碎处。',
+        feats: ['华丽与苍凉并置：衣料、宴席、胭脂写尽繁华，底色是人生悲凉', '细节传神：一枚戒指、一扇屏风、半旧窗帘，物比人先开口', '世故人心：姑嫂、主仆、夫妻间的算计与体面，句句有潜台词', '旧上海质感：电车、石库门、弄堂、戏院、咖啡馆', '语言精致：书面与口语交融，比喻刁钻而准确', '荒凉收尾：热闹散场，各人回到各人的寂寞里'],
+        risks: ['只堆旗袍电车石库门，细节空转，没有世故人心', '苍凉装腔：为冷而冷，故事没有热度', '比喻密度过高，句句都要刁钻，读来累', '把旧上海写成明信片，繁华失真'],
+        tech: '意象系统 · 反讽 · 叙事距离',
+        src: '张爱玲（B 类·已故保护期内，仅作风格标签）',
+      },
+      {
+        name: '赛博朋克', sub: '霓虹废土的高科技低生活',
+        tagline: '义体、霓虹、雨夜贫民窟——科技越发达，人越廉价，反乌托邦的冷冽是底色。',
+        feats: ['高科技低生活：天上悬浮广告，地上污水横流，反差即主题', '义体改造：机械臂、植入体、义眼，身体成为商品', '巨头垄断：巨型企业控制一切，政府与法律沦为背景板', '霓虹废土意象：霓虹、酸雨、全息广告、贫民窟、数据流', '边缘主角：黑客、雇佣兵、底层跑腿人，游走于数据与暴力之间', '冷硬语言：硬朗、克制、带金属质感，术语自然入文'],
+        risks: ['霓虹、雨夜、义体三件套循环，意象堆砌无叙事', '设定轰炸：术语解释淹没人物与情节', '只顾炫技不写人：主角成了义体展示架', '反乌托邦写成中二宣言，口号多于世界'],
+        tech: '意象系统 · 白描 · 反讽',
+        src: '赛博朋克科幻流派的共性原型',
+      },
+      {
+        name: '历史权谋', sub: '朝堂庙算的一步三算',
+        tagline: '一句话里三重心机——君臣博弈、派系倾轧，隐忍是刀，谋略见血不见光。',
+        feats: ['博弈思维：每句话都带筹码，每个动作都有后手', '隐忍为常态：藏锋、示弱、伏低，忍到时机成熟一击致命', '一步三算：布局长远，明棋诱敌，暗棋决胜', '朝堂生态：党争、站队、联姻、门阀，权力网络错综', '对话机锋：表面客套，底下刀光剑影', '信息差驱动：谁先看破，谁占先机'],
+        risks: ['谋略全靠事后解释：布局无过程，翻盘靠嘴说', '人人皆老谋深算，世界失去真实感', '权谋变阴谋堆砌，没有利益逻辑支撑', '隐忍拖沓：只铺垫不爆发，读者先行退场'],
+        tech: '冰山留白 · 反讽 · 叙事距离',
+        src: '历史权谋题材的共性原型',
+      },
     ];
 
     // ===== 技法地图数据（速查版，完整自检清单见 diaolong-style-atlas 技能）=====
@@ -455,6 +503,29 @@ function analyzeProse(text, options = {}) {
       { name: '意识流', def: '随人物思绪自由流转——记忆、联想、独白穿插，时间线打乱但情绪线不断。', when: '写回忆、崩溃、发呆，把内心戏写出流动性时。' },
       { name: '节奏', def: '长短句交替形成呼吸——短句提速、长句沉缓，段落长短即情绪节拍。', when: '每一段都适用；战斗加速、抒情放缓、结尾收束。' },
       { name: '反讽', def: '表面与实情的落差——正话反说、装傻充愣、黑色幽默，让读者会心一笑后发凉。', when: '讽刺、荒诞、自嘲，想给文字加一层智性时。' },
+      { name: '比喻与隐喻系统', def: '用另一物照亮此物——句内比喻是一次性焊接，隐喻系统让同一套喻体在全文反复出现、层层加深，把「像」经营成「是」。', when: '把抽象之物写具体、给人物配专属喻体、用隐喻链串起主题时。' },
+      { name: '自由间接引语', def: '让人物的心声渗入叙述——第三人称外壳承载人物口吻，不加引号、不写「他想」，读者不知不觉滑进人物内心。', when: '贴着人物写内心戏而不打断叙述节奏，第三人称限知视角的标配。' },
+      { name: '视角与聚焦', def: '谁在看、谁在说、谁知道多少——全知、限知与不可靠叙述的选择与切换纪律，信息差决定悬念与共情。', when: '限知造悬念与代入，全知造史诗与命运感，不可靠叙述写记忆与欺骗时。' },
+      { name: '对话与潜台词', def: '让人物在说出来的话之下携带没说出来的话——对话的功能不是传递信息，而是演关系。', when: '关系转折（争吵、试探、告别）、用说话方式塑造人物时。' },
+      { name: '细节聚焦', def: '从万千细节中只写「这一个」——以一当十的 significant detail，同时承担叙事、人物与情感，一滴水见整条河。', when: '重场景的情感落点、用细节完成人物小传时。' },
+      { name: '蒙太奇与场景并置', def: '把两个或多个场景硬剪在一起，让并置本身产生对照、暗示与情绪共振，省去过渡与解释。', when: '多线叙事高潮交汇、今昔对照、群像快速转场时。' },
+      { name: '声音与音韵', def: '让文字本身发出声音——音节长短、双声叠韵、平仄起伏共同制造音乐性，意义先于逻辑、通过声音抵达。', when: '抒情段落与景物描写、章节收束的「余音」、诗歌化段落。' },
+      { name: '排比与复沓', def: '以结构性重复制造气势——排比是同构句式并列，复沓是同一语句在关键位置反复；重复中有变奏，情绪递进登顶。', when: '情绪登顶的咏叹、大场面与群像、主题句的首尾复沓时。' },
+    ];
+
+    // ===== 公文专区数据（与 skills/diaolong-gongwen 同步维护）=====
+    const DOC_TYPES = [
+      { name: '通知', use: '向下级或相关单位发布事项、传达要求、部署工作，要求遵照执行。' },
+      { name: '请示', use: '向上级机关请求指示、批准事项，一文一事、事前请示。' },
+      { name: '报告', use: '向上级汇报工作、反映情况、答复询问，不夹带请示事项。' },
+      { name: '批复', use: '上级答复下级请示事项，明确同意与否及执行要求。' },
+      { name: '函', use: '不相隶属机关之间商洽工作、询问答复问题、请求批准。' },
+      { name: '纪要', use: '记载会议主要情况和议定事项，供参会单位遵守执行。' },
+      { name: '通报', use: '表彰先进、批评错误、传达重要精神和重要情况。' },
+      { name: '决定', use: '对重要事项作出决策部署、奖惩或变更撤销下级不适当决定。' },
+      { name: '讲话稿', use: '会议、活动上的口头表达文稿，兼顾政策表述与现场感染力。' },
+      { name: '工作总结', use: '回顾一段时期工作，梳理做法成效与问题，谋划下一步安排。' },
+      { name: '信息简报', use: '向上级或平级简要反映工作动态、经验做法与重要情况。' },
     ];
 
     // ===== 语言包 =====
@@ -464,6 +535,7 @@ function analyzeProse(text, options = {}) {
       tabLint: '文笔体检',
       tabStyles: '风格谱系',
       tabAtlas: '技法地图',
+      tabGongwen: '公文专区',
       inputPlaceholder: '把要体检的文字粘进来（建议 300 字以上，最多 2 万字）…',
       langLabel: '语言',
       langAuto: '自动',
@@ -519,6 +591,23 @@ function analyzeProse(text, options = {}) {
       styleSrc: '标签出处',
       atlasHint: '速查版：每个技法的判别特征、自检清单与组合规则，见 diaolong-style-atlas 技能。',
       shortSample: '样本较短，指标仅供参考。',
+      gwSecDocs: '文种卡',
+      gwDocUse: '用途',
+      gwSecPlain: '白话转官话',
+      gwPlainPh: '把白话内容粘进来，如「我们打算搞一次检查」…',
+      gwPlainBtn: '复制转写提示',
+      gwRedline: '真实性红线',
+      gwRedlineBody: '不虚构数据案例、政策法规须核验、AI 稿需人工复核后方可使用',
+      gwCardPrompt: '请把以下内容改写成规范的【{type}】公文，文风庄重准确朴实，不虚构任何数据与事实，未知信息用「××」占位：\n\n',
+      gwPlainPrompt: '请把下面这段白话信息转化为规范的公文表达，保持事实原样、不增不减，未知数字用「××」占位：\n\n{text}',
+      convertPlaceholder: '把要改写的文字粘进来，点一张卡片立即改写…',
+      convertBtn: '改写',
+      converting: '正在改写…',
+      convertFailed: '改写失败：{msg}',
+      convertEmpty: '请先粘贴要改写的文字',
+      copyResult: '复制结果',
+      addToChat: '在对话中继续',
+      remoteMissing: '未连上宿主改写服务（重启 DSH 后生效），已回退为复制提示词。',
     };
     const en = {
       panel: 'Diaolong',
@@ -526,6 +615,7 @@ function analyzeProse(text, options = {}) {
       tabLint: 'Prose checkup',
       tabStyles: 'Style profiles',
       tabAtlas: 'Technique atlas',
+      tabGongwen: 'Officialese',
       inputPlaceholder: 'Paste the text to check (300+ chars recommended, 20k max)…',
       langLabel: 'Language',
       langAuto: 'Auto',
@@ -581,6 +671,23 @@ function analyzeProse(text, options = {}) {
       styleSrc: 'Origin',
       atlasHint: 'Quick reference. For discriminators, checklists and combos see the diaolong-style-atlas skill.',
       shortSample: 'Short sample, treat the metrics as rough hints.',
+      gwSecDocs: 'Document types',
+      gwDocUse: 'Use',
+      gwSecPlain: 'Plain speech → officialese',
+      gwPlainPh: 'Paste plain speech here, e.g. "we plan to run a check-up"…',
+      gwPlainBtn: 'Convert now',
+      gwRedline: 'Truth red lines',
+      gwRedlineBody: 'No fabricated data or cases; laws and policies must be verified; AI drafts need human review before use',
+      gwCardPrompt: 'Rewrite the following content as a proper official {type} in a solemn, accurate, plain style; do not fabricate any data or facts; mark unknown information with "××":\n\n',
+      gwPlainPrompt: 'Convert the following plain speech into proper official prose; keep the facts exactly as they are, add nothing, remove nothing; mark unknown figures with "××":\n\n{text}',
+      convertPlaceholder: 'Paste the text to rewrite, then click a card to convert…',
+      convertBtn: 'Convert',
+      converting: 'Converting…',
+      convertFailed: 'Conversion failed: {msg}',
+      convertEmpty: 'Paste some text first',
+      copyResult: 'Copy result',
+      addToChat: 'Continue in chat',
+      remoteMissing: 'Host conversion service unavailable (restart DSH to enable); fell back to copying the prompt.',
     };
 
     // ===== 样式 =====
@@ -651,6 +758,22 @@ function analyzeProse(text, options = {}) {
       '.dl-atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:16px 24px 24px}',
       '.dl-atlas-def{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.8;margin:6px 0}',
       '.dl-atlas-when{font-size:11px;color:var(--dsw-alias-label-tertiary);line-height:1.7}',
+      '.dl-gongwen{padding:16px 24px 24px}',
+      '.dl-gw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-bottom:22px}',
+      '.dl-gw-doc{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:12px;display:flex;flex-direction:column}',
+      '.dl-gw-doc-name{font-size:13px;font-weight:600}',
+      '.dl-gw-doc-use{font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.7;margin:6px 0 10px;flex:1}',
+      '.dl-gw-doc-foot{display:flex;justify-content:flex-end}',
+      '.dl-gongwen-plain{display:flex;flex-direction:column;gap:10px;margin-bottom:22px}',
+      '.dl-gw-textarea{min-height:120px;flex:none}',
+      '.dl-gw-redline{border:1px solid var(--dsw-alias-state-warn-primary);background:var(--dsw-alias-bg-layer-1);border-radius:8px;padding:10px 14px;font-size:12px;color:var(--dsw-alias-label-secondary);line-height:1.7}',
+      '.dl-gw-redline b{color:var(--dsw-alias-label-primary)}',
+      '.dl-gw-hint{font-size:12px;color:var(--dsw-alias-label-tertiary);margin:0 0 8px;line-height:1.6}',
+      '.dl-convert{padding:16px 24px 0;display:flex;flex-direction:column;gap:10px}',
+      '.dl-convert-textarea{min-height:96px}',
+      '.dl-convert-out{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:12px}',
+      '.dl-convert-text{white-space:pre-wrap;font-size:13px;line-height:1.8;color:var(--dsw-alias-label-primary);max-height:340px;overflow:auto}',
+      '.dl-convert-err{color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:1.7}',
       '.dlt-card{border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:14px;background:var(--dsw-alias-bg-layer-1);font-size:13px;max-width:640px}',
       '.dlt-title{font-weight:600;font-size:14px;margin-bottom:6px}',
       '.dlt-sum{font-size:13px;color:var(--dsw-alias-label-secondary);line-height:1.7;margin-bottom:8px}',
@@ -806,12 +929,76 @@ function analyzeProse(text, options = {}) {
               h('div', { className: 'dl-empty-body' }, t('emptyBody')))));
     }
 
-    function StylesTab({ t }) {
+    // ===== 一键直用：宿主远程服务（namespace: diaolong）=====
+    // 宿主插件 v0.3+ 注册 DiaolongService；旧版宿主没有该服务时 hasRemote=false，
+    // UI 降级为「复制提示词」。命名空间在 Gateway 握手完成后挂到 ctx.remote 上，
+    // 每次渲染都会重新探测，输入文字即可触发刷新。
+    function makeConvertRunner(ctx) {
+      const hub = ctx && ctx.remote;
+      if (!hub || !hub.diaolong || typeof hub.diaolong.convert !== 'function') return null;
+      return function runConvert(mode, target, text) {
+        return Promise.resolve(hub.diaolong.convert({ mode: mode, target: target, text: text, lang: 'auto' }))
+          .then(function (r) {
+            if (r && r.ok === true && typeof r.text === 'string') return { ok: true, text: r.text };
+            return { ok: false, error: (r && r.error) || 'unknown response' };
+          });
+      };
+    }
+
+    function useConverter(t, ctx, mode) {
+      const [text, setText] = useState('');
+      const [busy, setBusy] = useState(false);
+      const [result, setResult] = useState(null);
+      const [copied, setCopied] = useState('');
+      const run = makeConvertRunner(ctx);
+      const convert = function (target) {
+        if (!text.trim()) { setResult({ ok: false, error: t('convertEmpty') }); return; }
+        if (!run) { setResult({ ok: false, error: t('remoteMissing') }); return; }
+        setBusy(true);
+        setResult(null);
+        run(mode, target, text).then(function (r) {
+          setBusy(false);
+          setResult(r);
+        }, function (e) {
+          setBusy(false);
+          setResult({ ok: false, error: (e && e.message) || String(e) });
+        });
+      };
+      return {
+        text: text, setText: setText, busy: busy, result: result,
+        copied: copied, setCopied: setCopied, convert: convert, hasRemote: !!run,
+      };
+    }
+
+    function ConvertStrip({ t, cv }) {
+      return h('div', { className: 'dl-convert' },
+        h('textarea', {
+          className: 'dl-textarea dl-convert-textarea', placeholder: t('convertPlaceholder'), value: cv.text,
+          onChange: function (e) { cv.setText(e.target.value.slice(0, 20000)); },
+        }),
+        h('div', { className: 'dl-row' },
+          h('span', { className: 'dl-char-count' }, t('charCount').replace('{n}', String(cv.text.length))),
+          cv.busy ? h('span', { className: 'dl-note' }, t('converting')) : null),
+        cv.result && cv.result.ok
+          ? h('div', { className: 'dl-convert-out' },
+            h('div', { className: 'dl-convert-text' }, cv.result.text),
+            h('div', { className: 'dl-actions', style: { marginTop: 8 } },
+              h('button', { className: 'dl-btn-ghost', onClick: function () { copyText(cv.result.text, 'conv', cv.setCopied); } }, cv.copied === 'conv' ? t('copied') : t('copyResult')),
+              h('button', { className: 'dl-btn-ghost', onClick: function () { copyText(cv.result.text + '\n\n（如需继续调整，请把这段结果粘贴到对话里交给 AI。）', 'chat2', cv.setCopied); } }, cv.copied === 'chat2' ? t('copied') : t('addToChat'))))
+          : cv.result
+            ? h('div', { className: 'dl-convert-err' }, t('convertFailed').replace('{msg}', cv.result.error))
+            : null);
+    }
+
+    function StylesTab({ t, ctx }) {
+      const cv = useConverter(t, ctx, 'style');
       const [copied, setCopied] = useState('');
       return h('div', null,
+        h(ConvertStrip, { t: t, cv: cv }),
         h('div', { className: 'dl-styles' },
           STYLES.map(function (s) {
-            const prompt = '请以「' + s.name + '（' + s.sub + '）」风格改写下面的文字。\n风格画像：' + s.feats.slice(0, 4).join('；') + '。\n雷区提醒：' + s.risks.slice(0, 2).join('；') + '。\n要求：原创表达，不模仿任何在世或保护期内作者的原句；保持内容原意。\n\n待改写文字：\n（在此粘贴）';
+            const target = s.key || s.name;
+            const prompt = '请以「' + s.name + '（' + s.sub + '）」风格改写下面的文字。\n风格画像：' + s.feats.slice(0, 4).join('；') + '。\n雷区提醒：' + s.risks.slice(0, 2).join('；') + '。\n要求：原创表达，不模仿任何在世或保护期内作者的原句；保持内容原意。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
             return h('div', { key: s.name, className: 'dl-card' },
               h('div', null,
                 h('span', { className: 'dl-style-name' }, s.name),
@@ -825,24 +1012,66 @@ function analyzeProse(text, options = {}) {
               h('div', { className: 'dl-style-meta' }, t('styleSrc') + '：' + s.src),
               h('div', { className: 'dl-style-foot' },
                 h('span', null),
-                h('button', { className: 'dl-btn-ghost', onClick: function () { copyText(prompt, s.name, setCopied); } }, copied === s.name ? t('copied') : t('copyPrompt'))));
+                h('button', {
+                  className: 'dl-btn-ghost', disabled: cv.busy,
+                  onClick: function () {
+                    if (cv.hasRemote) { cv.convert(target); } else { copyText(prompt, s.name, setCopied); }
+                  },
+                }, cv.hasRemote ? (cv.busy ? t('converting') : t('convertBtn')) : (copied === s.name ? t('copied') : t('copyPrompt')))));
           })),
         copied === 'copyFailed' ? h('div', { className: 'dl-note', style: { padding: '0 24px 16px' } }, t('copyFailed')) : null);
     }
 
-    function AtlasTab({ t }) {
+    function AtlasTab({ t, ctx }) {
+      const cv = useConverter(t, ctx, 'technique');
+      const [copied, setCopied] = useState('');
       return h('div', null,
+        h(ConvertStrip, { t: t, cv: cv }),
         h('div', { className: 'dl-atlas' },
           TECHNIQUES.map(function (x) {
+            const prompt = '请只运用「' + x.name + '」这一技法改写下面的文字。\n技法定义：' + x.def + '\n使用场景：' + x.when + '\n要求：只输出改写后的正文，不改变原意。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
             return h('div', { key: x.name, className: 'dl-card' },
               h('span', { className: 'dl-style-name' }, x.name),
               h('div', { className: 'dl-atlas-def' }, x.def),
-              h('div', { className: 'dl-atlas-when' }, x.when));
+              h('div', { className: 'dl-atlas-when' }, x.when),
+              h('div', { className: 'dl-style-foot' },
+                h('span', null),
+                h('button', {
+                  className: 'dl-btn-ghost', disabled: cv.busy,
+                  onClick: function () {
+                    if (cv.hasRemote) { cv.convert(x.name); } else { copyText(prompt, x.name, setCopied); }
+                  },
+                }, cv.hasRemote ? (cv.busy ? t('converting') : t('convertBtn')) : (copied === x.name ? t('copied') : t('copyPrompt')))));
           })),
-        h('div', { className: 'dl-note', style: { padding: '0 24px 16px' } }, t('atlasHint')));
+        h('div', { className: 'dl-note', style: { padding: '0 24px 16px' } }, t('atlasHint')),
+        copied === 'copyFailed' ? h('div', { className: 'dl-note', style: { padding: '0 24px 16px' } }, t('copyFailed')) : null);
     }
 
-    function Panel({ t }) {
+    function GongwenTab({ t, ctx }) {
+      const cv = useConverter(t, ctx, 'gongwen');
+      const [copied, setCopied] = useState('');
+      return h('div', { className: 'dl-gongwen' },
+        h(ConvertStrip, { t: t, cv: cv }),
+        h('div', { className: 'dl-sec-title' }, t('gwSecDocs')),
+        h('div', { className: 'dl-gw-grid' },
+          DOC_TYPES.map(function (d) {
+            const prompt = t('gwCardPrompt').replace('{type}', d.name) + (cv.text || '（在此粘贴）');
+            return h('div', { key: d.name, className: 'dl-gw-doc' },
+              h('span', { className: 'dl-gw-doc-name' }, d.name),
+              h('div', { className: 'dl-gw-doc-use' }, d.use),
+              h('div', { className: 'dl-gw-doc-foot' },
+                h('button', {
+                  className: 'dl-btn-ghost', disabled: cv.busy,
+                  onClick: function () {
+                    if (cv.hasRemote) { cv.convert(d.name); } else { copyText(prompt, d.name, setCopied); }
+                  },
+                }, cv.hasRemote ? (cv.busy ? t('converting') : t('convertBtn')) : (copied === d.name ? t('copied') : t('copyPrompt')))));
+          })),
+        h('div', { className: 'dl-gw-redline' }, h('b', null, t('gwRedline') + '：'), t('gwRedlineBody')),
+        copied === 'copyFailed' ? h('div', { className: 'dl-note', style: { marginTop: 10 } }, t('copyFailed')) : null);
+    }
+
+    function Panel({ t, ctx }) {
       const [tab, setTab] = useState('lint');
       return h('div', { className: 'dl-root' },
         h('div', { className: 'dl-head' },
@@ -851,9 +1080,10 @@ function analyzeProse(text, options = {}) {
         h('div', { className: 'dl-tabs', role: 'tablist' },
           h('button', { className: tab === 'lint' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'lint', onClick: function () { setTab('lint'); } }, t('tabLint')),
           h('button', { className: tab === 'styles' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'styles', onClick: function () { setTab('styles'); } }, t('tabStyles')),
-          h('button', { className: tab === 'atlas' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'atlas', onClick: function () { setTab('atlas'); } }, t('tabAtlas'))),
+          h('button', { className: tab === 'atlas' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'atlas', onClick: function () { setTab('atlas'); } }, t('tabAtlas')),
+          h('button', { className: tab === 'gongwen' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'gongwen', onClick: function () { setTab('gongwen'); } }, t('tabGongwen'))),
         h('div', { className: 'dl-body' },
-          tab === 'lint' ? h(LintTab, { t: t }) : tab === 'styles' ? h(StylesTab, { t: t }) : h(AtlasTab, { t: t })));
+          tab === 'lint' ? h(LintTab, { t: t }) : tab === 'styles' ? h(StylesTab, { t: t, ctx: ctx }) : tab === 'atlas' ? h(AtlasTab, { t: t, ctx: ctx }) : h(GongwenTab, { t: t, ctx: ctx })));
     }
 
     function extractReport(props) {
@@ -916,13 +1146,13 @@ function analyzeProse(text, options = {}) {
         }, PanelIcon);
       });
       ctx.slots.inject('main', function () {
-        return ctx.slots.register({ name: 'main', key: 'diaolong' }, function () { return h(Panel, { t: t }); });
+        return ctx.slots.register({ name: 'main', key: 'diaolong' }, function () { return h(Panel, { t: t, ctx: ctx }); });
       });
       ctx.slots.inject('tool.call.toolview', function () {
         return ctx.slots.register({ name: 'tool.call.toolview', key: 'diaolong_lint' }, function (props) { return h(LintToolView, { t: t, props: props }); });
       });
     }
 
-    return { inject: ['slots', 'locale'], apply: apply };
+    return { inject: ['slots', 'locale', 'remote'], apply: apply };
   },
 });
