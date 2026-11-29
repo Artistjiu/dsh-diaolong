@@ -608,6 +608,10 @@ function analyzeProse(text, options = {}) {
       copyResult: '复制结果',
       addToChat: '在对话中继续',
       remoteMissing: '未连上宿主改写服务（重启 DSH 后生效），已回退为复制提示词。',
+      autoPick: '智能选型',
+      autoPickSub: '让 AI 判断最合适的风格',
+      autoPickTag: '不指定风格：先按文本性质、读者场景与情绪基调选型，再用所选主风格改写（最多一主一辅）。',
+      autoPickBtn: '自动选型并改写',
     };
     const en = {
       panel: 'Diaolong',
@@ -688,6 +692,10 @@ function analyzeProse(text, options = {}) {
       copyResult: 'Copy result',
       addToChat: 'Continue in chat',
       remoteMissing: 'Host conversion service unavailable (restart DSH to enable); fell back to copying the prompt.',
+      autoPick: 'Auto match',
+      autoPickSub: 'Let AI pick the right style',
+      autoPickTag: 'No style in mind: judge the text (nature, audience, mood), pick a primary style (optionally one auxiliary), then rewrite.',
+      autoPickBtn: 'Auto-match & rewrite',
     };
 
     // ===== 样式 =====
@@ -749,6 +757,7 @@ function analyzeProse(text, options = {}) {
       '.dl-actions{display:flex;gap:8px;flex-wrap:wrap}',
       '.dl-styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;padding:16px 24px 24px}',
       '.dl-card{background:var(--dsw-alias-bg-layer-1);border:1px solid var(--dsw-alias-border-l1);border-radius:10px;padding:14px;display:flex;flex-direction:column}',
+      '.dl-card-auto{border-color:var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2)}',
       '.dl-style-name{font-size:14px;font-weight:600}',
       '.dl-style-sub{font-size:11px;color:var(--dsw-alias-label-tertiary);margin-left:6px;font-weight:400}',
       '.dl-style-tag{font-size:12px;color:var(--dsw-alias-label-secondary);margin:6px 0 10px;line-height:1.7}',
@@ -993,8 +1002,22 @@ function analyzeProse(text, options = {}) {
     function StylesTab({ t, ctx }) {
       const cv = useConverter(t, ctx, 'style');
       const [copied, setCopied] = useState('');
+      const autoPrompt = '你是文学风格选型师。请先判断下面文字最适合哪种风格：按文本性质（叙事/抒情/议论/娱乐/公务）、读者场景、情绪基调三步判断，从雕龙文风谱系 20 种风格中选一个主风格（最多再加一个气质互补的辅风格），再用主风格完成改写：特征挑 2–3 个落实、雷区一律避开、事实与情节不变、长度与原文相当、不用「仿佛」「似乎」「不禁」等 AI 腔词、原创表达。\n输出格式：第一行「〔选型〕主：X｜辅：Y（或无）」，第二行起只输出改写正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
       return h('div', null,
         h(ConvertStrip, { t: t, cv: cv }),
+        h('div', { className: 'dl-card dl-card-auto' },
+          h('div', null,
+            h('span', { className: 'dl-style-name' }, t('autoPick')),
+            h('span', { className: 'dl-style-sub' }, t('autoPickSub'))),
+          h('div', { className: 'dl-style-tag' }, t('autoPickTag')),
+          h('div', { className: 'dl-style-foot' },
+            h('span', null),
+            h('button', {
+              className: 'dl-btn-ghost', disabled: cv.busy,
+              onClick: function () {
+                if (cv.hasRemote) { cv.convert('auto'); } else { copyText(autoPrompt, 'auto', setCopied); }
+              },
+            }, cv.hasRemote ? (cv.busy ? t('converting') : t('autoPickBtn')) : (copied === 'auto' ? t('copied') : t('autoPickBtn'))))),
         h('div', { className: 'dl-styles' },
           STYLES.map(function (s) {
             const target = s.key || s.name;

@@ -28,14 +28,14 @@ The name comes from *Wenxin Diaolong* (《文心雕龙》), the classic of Chine
 | Tool | What it does |
 |------|--------------|
 | `diaolong_lint` | Prose health check: sentence/paragraph stats, adverb density, exclamation/ellipsis counts, AI-flavor hits, parallel constructions — with a P1/P2 issue list and fix suggestions |
-| `diaolong_convert` | One-click rewriting: reads the atlas / style-profile / officialese dossiers and rewrites text in the chosen style, technique, or document type — the AI can pick any target when calling it |
+| `diaolong_convert` | One-click rewriting: reads the atlas / style-profile / officialese dossiers and rewrites text in the chosen style, technique, or document type; in style mode, target `auto` judges the text and picks the best style first |
 
 ### UI panel
 
 A "Diaolong" panel appears in the Web GUI sidebar, sharing the exact same analysis algorithm as the tool:
 
 - **Prose checkup**: paste text → instant report (stat cards, density bars, AI-flavor hits, P1/P2 issue list); copy the report or take it into a chat for rewriting.
-- **Style profiles**: 20 style cards — type text once, then click a card for an instant in-panel rewrite.
+- **Style profiles**: 20 style cards plus an **Auto-match card** (no style in mind — the AI judges nature / audience / mood, picks the best style, then rewrites); type text once, then click a card for an instant in-panel rewrite.
 - **Technique atlas**: 16 technique quick-reference cards, same one-click rewriting.
 - **Officialese**: 11 document-type cards with one-click conversion + a truth-red-lines notice.
 - One-click rewriting goes through the host remote service `diaolong.convert` (the same dossiers and algorithm as the `diaolong_convert` tool); on older hosts without that service the UI falls back to copying a prompt.

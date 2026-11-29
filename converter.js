@@ -76,11 +76,14 @@ const SKILL_FILES = {
   gongwen: 'diaolong-gongwen',
 }
 
+/** style 模式的智能选型目标名（不在 STYLE_NAMES 里，走「## 选型指南」节）。 */
+export const AUTO_TARGET = 'auto'
+
 /** 在正文中定位「标题行」：跳过前缀编号与符号，比较标题主体。 */
 function titleBody(line, prefix) {
   const trimmed = line.trim()
   if (!trimmed.startsWith(prefix)) return null
-  return trimmed.slice(prefix.length).replace(/^[\s\d.、]+/, '').split(/[｜|（(]/)[0].trim()
+  return trimmed.slice(prefix.length).replace(/^[\s\d.、]+/, '').split(/[｜|（(·]/)[0].trim()
 }
 
 /**
@@ -118,10 +121,50 @@ export function extractSection(source, mode, target) {
       continue
     }
     const body = titleBody(line, titlePrefix)
-    if (body !== null && body === target) capture = line
+    if (body !== null) {
+      // style 条目允许「学生青涩风格」「古风文」这类带后缀的标题
+      const matched = body === target || (isStyle && (body === `${target}风格` || body === `${target}文`))
+      if (matched) capture = line
+    }
   }
   if (capture === null) return null
   return { title: capture.trim(), body: out.join('\n').trim() }
+}
+
+/**
+ * 提取顶层「## <heading>」节（捕获到下一个 ## 标题）。
+ * 用于「选型指南」这类不在条目清单里的知识节。
+ */
+export function extractTopSection(source, heading) {
+  const lines = source.split(/\r?\n/)
+  let capture = null
+  const out = []
+  for (const line of lines) {
+    const trimmed = line.trim()
+    if (capture !== null) {
+      if (/^##\s/.test(trimmed)) break
+      out.push(line)
+      continue
+    }
+    if (titleBody(line, '##') === heading) capture = line
+  }
+  if (capture === null) return null
+  return { title: capture.trim(), body: out.join('\n').trim() }
+}
+
+/**
+ * 为 20 个风格条目生成一行式速览（标题 + 条目第一句定位语）。
+ * 供选型阶段快速对照，避免把整份 SKILL.md 塞进提示。
+ */
+export function buildStyleDigest(source) {
+  const out = []
+  for (const name of STYLE_NAMES) {
+    const section = extractSection(source, 'style', name)
+    if (section === null) continue
+    const firstLine = section.body.split(/\r?\n/).find((l) => l.trim() !== '' && !l.trim().startsWith('**'))
+    out.push(`- **${name}**：${firstLine ? firstLine.trim() : '（无定位语）'}`)
+  }
+  return out.join('\n')
 }
 
 /** 读技能文件（技能目录可配置，默认 ~/.dsh/skills）。 */
@@ -134,13 +177,21 @@ export function readSkillSource(skillsHome, mode) {
 
 /** 提取目标段落；找不到时抛出带排查信息的 Error。 */
 export function loadSkillSection(skillsHome, mode, target) {
-  const names = mode === 'style' ? STYLE_NAMES : mode === 'technique' ? TECHNIQUE_NAMES : GONGWEN_NAMES
-  if (!names.includes(target)) {
-    throw new Error(`未知的${mode === 'style' ? '风格' : mode === 'technique' ? '技法' : '文种'}「${target}」`)
-  }
   const source = readSkillSource(skillsHome, mode)
   if (source === null) {
     throw new Error(`找不到技能文件 skills/${SKILL_FILES[mode]}/SKILL.md（请确认雕龙插件已安装）`)
+  }
+  // style 模式的智能选型：返回「选型指南」节 + 20 风格速览
+  if (mode === 'style' && target === AUTO_TARGET) {
+    const guide = extractTopSection(source, '选型指南')
+    if (guide === null) {
+      throw new Error('技能文件中没有找到「选型指南」节（标题格式可能已变更）')
+    }
+    return { title: '选型指南', body: `${guide.body}\n\n【风格速览】\n${buildStyleDigest(source)}` }
+  }
+  const names = mode === 'style' ? STYLE_NAMES : mode === 'technique' ? TECHNIQUE_NAMES : GONGWEN_NAMES
+  if (!names.includes(target)) {
+    throw new Error(`未知的${mode === 'style' ? '风格' : mode === 'technique' ? '技法' : '文种'}「${target}」`)
   }
   const section = extractSection(source, mode, target)
   if (section === null) {
@@ -216,6 +267,54 @@ const GONGWEN_DIRECTIVE = (target) =>
     '- 不越权承诺、不替领导表态、不写「必将」「坚决」这类空表态。',
   ].join('\n')
 
+const AUTO_DIRECTIVE = [
+  '你是文学风格选型师。任务：先判断用户文本最适合哪种风格，再用该风格完成改写。',
+  '',
+  '【第一步 · 选型】',
+  '1. 按「选型指南」的判断三步，确定文本性质、读者场景与情绪基调。',
+  '2. 对照「场景 → 风格速查表」定主风格；需要时按主辅搭配规则加一个辅风格（最多一主一辅；拿不准就不要辅）。',
+  '3. 用下方【风格速览】对照所选风格的一行定位，确认没有选偏。',
+  '',
+  '【第二步 · 改写】',
+  '1. 用所选主风格的特征要点指导语言选择：句式长短、词汇冷暖、意象类型、叙述口吻。',
+  '2. 辅风格只借一层意象或语气，不接管结构。',
+  '3. 避开所选风格的雷区；保持原文事实、人称、时态与叙事顺序。',
+  '',
+  '【输出】',
+  '第一行写「〔选型〕主：X｜辅：Y（或无）」，第二行起直接输出改写后的正文；不解释选型理由，不使用 Markdown 标记。',
+].join('\n')
+
+/**
+ * 宿主两段式转换的第一段：只让模型做选型，返回可解析的选型结论。
+ * （两段式比一段式质量高：第二段能拿到所选风格的完整档案。）
+ */
+export function buildAutoSelectPrompt(guideBody) {
+  return [
+    '你是文学风格选型师。只做选型，不改写。',
+    '',
+    '按「选型指南」的判断三步与场景速查表，结合【风格速览】，判断用户文本最适合的主风格与辅风格（辅风格可为「无」）。',
+    '',
+    guideBody,
+    '',
+    '【输出】只输出一行：「〔选型〕主：X｜辅：Y」，X 必须是风格速览中的名称之一，Y 为风格名或「无」；不要输出任何其他内容。',
+  ].join('\n')
+}
+
+/** 从选型阶段输出里解析主/辅风格名；解析失败回退为从文本里找第一个已知风格名。 */
+export function parseAutoPick(text, fallbackText) {
+  const clean = (s) => (s ?? '').trim()
+  const m = clean(text).match(/主[：:]\s*([^｜|\n]+)(?:[｜|]\s*辅[：:]\s*([^）)\n]+))?/)
+  let primary = m ? clean(m[1]) : ''
+  let auxiliary = m && m[2] ? clean(m[2]) : ''
+  if (!STYLE_NAMES.includes(primary)) {
+    const hit = STYLE_NAMES.find((n) => clean(text).includes(n)) ?? STYLE_NAMES.find((n) => (fallbackText ?? '').includes(n))
+    primary = hit ?? STYLE_NAMES[0]
+    auxiliary = ''
+  }
+  if (auxiliary !== '' && auxiliary !== '无' && !STYLE_NAMES.includes(auxiliary)) auxiliary = ''
+  return { primary, auxiliary: auxiliary === '无' || auxiliary === '' ? null : auxiliary }
+}
+
 const OUTPUT_RULE = {
   style: '【输出】直接输出改写后的正文，不要另拟标题。',
   technique: '【输出】直接输出改写后的正文，不要另拟标题。',
@@ -224,6 +323,16 @@ const OUTPUT_RULE = {
 }
 
 export function buildSystemPrompt(mode, target, sectionBody) {
+  if (mode === 'style' && target === AUTO_TARGET) {
+    return [
+      AUTO_DIRECTIVE,
+      '',
+      DISCIPLINE,
+      '',
+      '【选型依据】',
+      sectionBody,
+    ].join('\n')
+  }
   const kind = mode === 'style' ? '风格' : mode === 'technique' ? '技法' : '文种'
   const directive =
     mode === 'style'

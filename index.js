@@ -20,8 +20,11 @@ import {
   STYLE_NAMES,
   TECHNIQUE_NAMES,
   GONGWEN_NAMES,
+  AUTO_TARGET,
   loadSkillSection,
   buildSystemPrompt,
+  buildAutoSelectPrompt,
+  parseAutoPick,
   convertText,
 } from './converter.js'
 import fs from 'node:fs'
@@ -77,6 +80,8 @@ class DiaolongService extends TypertRemoteService {
 
   /**
    * 一键改写：读技能档案 → 调默认模型 → 返回正文。
+   * target 为 'auto'（仅 style 模式）时走两段式智能选型：
+   * 第一段只选型，第二段用所选主风格的完整档案改写。
    * SRC 网关按参数名映射（signal 必须是最后一个参数）。
    * 返回 {ok:true, text} 或 {ok:false, error}，不向客户端抛错。
    */
@@ -87,14 +92,36 @@ class DiaolongService extends TypertRemoteService {
       const userText = typeof text === 'string' ? text.trim() : ''
       if (targetText === '') return { ok: false, error: '未指定目标（风格/技法/文种）' }
       if (userText === '') return { ok: false, error: '请先输入要改写的文本' }
-      const section = loadSkillSection(resolveDshHome(), safeMode, targetText)
-      const system = buildSystemPrompt(safeMode, targetText, section.body)
       let selection = null
       try {
         selection = await this.ctx.agentDefaultModel.currentSelection()
       } catch {
         selection = null
       }
+      const isAuto = safeMode === 'style' && targetText === AUTO_TARGET
+      if (isAuto) {
+        // 第一段：选型
+        const guide = loadSkillSection(resolveDshHome(), 'style', AUTO_TARGET)
+        const pick = await convertText(this.ctx.llm, selection, buildAutoSelectPrompt(guide.body), userText, signal)
+        if (!pick.ok) {
+          logLine(`convert(auto/选型) 失败: ${pick.error}`)
+          return pick
+        }
+        const { primary, auxiliary } = parseAutoPick(pick.text, userText)
+        // 第二段：用主风格完整档案改写（辅风格只作一层意象/语气提示）
+        const primarySection = loadSkillSection(resolveDshHome(), 'style', primary)
+        const system =
+          buildSystemPrompt('style', primary, primarySection.body) +
+          (auxiliary
+            ? `\n【辅风格】${auxiliary}：只借一层意象或语气，不接管结构。`
+            : '')
+        const result = await convertText(this.ctx.llm, selection, system, userText, signal)
+        logLine(`convert(auto → 主:${primary}${auxiliary ? ` 辅:${auxiliary}` : ''}) → ${result.ok ? `ok ${result.text.length} 字` : `失败: ${result.error}`}`)
+        if (!result.ok) return result
+        return { ok: true, text: `〔选型〕主：${primary}｜辅：${auxiliary ?? '无'}\n${result.text}` }
+      }
+      const section = loadSkillSection(resolveDshHome(), safeMode, targetText)
+      const system = buildSystemPrompt(safeMode, targetText, section.body)
       const result = await convertText(this.ctx.llm, selection, system, userText, signal)
       logLine(`convert(${safeMode}/${targetText}/${lang ?? '-'}) → ${result.ok ? `ok ${result.text.length} 字` : `失败: ${result.error}`}`)
       return result
@@ -280,7 +307,7 @@ const CONVERT_PARAMETERS = {
     },
     target: {
       type: 'string',
-      description: `档案名称。style 可选：${STYLE_NAMES.join('、')}；technique 可选：${TECHNIQUE_NAMES.join('、')}；gongwen 可选：${GONGWEN_NAMES.join('、')}`,
+      description: `档案名称。style 可选：${STYLE_NAMES.join('、')}，或 auto（按文本自动选型：先判断最适合的风格再改写，适合用户没有指定风格时）；technique 可选：${TECHNIQUE_NAMES.join('、')}；gongwen 可选：${GONGWEN_NAMES.join('、')}`,
     },
     text: {
       type: 'string',
@@ -369,7 +396,7 @@ export function apply(ctx = {}) {
           defineTool({
             name: 'diaolong_convert',
             description:
-              '雕龙风格/技法/公文档案调用：按 mode（style 文风/technique 技法/gongwen 公文）与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。用户要求“用某风格/某技法/某文种改写”时选择本工具。',
+              '雕龙风格/技法/公文档案调用：按 mode（style 文风/technique 技法/gongwen 公文）与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。用户要求“用某风格/某技法/某文种改写”时选择本工具；用户没指定风格时，style 模式 target 传 auto 可先自动选型再改写。',
             parameters: CONVERT_PARAMETERS,
             output: { schema: CONVERT_OUTPUT_SCHEMA, render: renderConvertGuide },
             async execute(args) {
