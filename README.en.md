@@ -22,7 +22,7 @@ The name comes from *Wenxin Diaolong* (《文心雕龙》), the classic of Chine
 | `diaolong-style-profiles` | Popular style profiles: 26 mainstream writing styles (wenyi literary-illness / student naivete / gufeng classical / webnovel power-fantasy / sweet romance / cold suspense / rustic idyll / prose-poetic / light-novel translationese / melancholy net-native / Beijing colloquial / Hong Kong urban / Wang Xiaobo-esque rational absurdism / wuxia jianghu martial world / xuanhuan-xianxia cultivation / urban healing / Republican-era Shanghai / cyberpunk / historical power-struggle / officialese / hard sci-fi / western epic fantasy / folk horror / tragic romance / workplace intrigue / military grit) with portraits, signature lines, use cases, and pitfalls, plus a smart style-matching guide |
 | `diaolong-author-studies` | Chinese author technique dossiers: Mao Dun Prize & Nobel laureates and influential writers, with imitation exercises and common failure modes |
 | `diaolong-author-studies-en` | English author technique dossiers (same structure, English branch) |
-| `diaolong-critique` | Literary critique: a seven-layer review plus Chinese/English AI-flavor word lists, output as a P0/P1/P2 issue report |
+| `diaolong-critique` | Literary critique: a seven-layer review plus Chinese/English AI-flavor word lists, output as a P0/P1/P2 issue report; when reviewing a novel it first connects to Cuigengji (cuigengji_* tools) to load character cards, the foreshadowing ledger, and settings, so the character / foreshadowing / spoiler layers are checked against the book instead of running generic |
 | `diaolong-gongwen` | Officialese / official-document zone: document-type quick reference, plain-speech-to-officialese conversion, high-frequency terminology, stock sentence patterns and register discipline, with a built-in "truth red lines" section — truthfully reflecting the facts is the first principle; AI drafts need human review |
 
 | Tool | What it does |
@@ -77,7 +77,7 @@ After installation, six `diaolong-*` skills appear in the agent's skill catalog 
 
 ## Collection roadmap
 
-The first batch is **quality-first**: shipping dossiers are Lu Xun (Tier A), Lu Yao and Chen Zhongshi (Tier B), Mo Yan, A Lai and Wang Anyi (Tier C), and Hemingway (quotations limited to pre-1928 public-domain works). `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
+The first batch is **quality-first**: shipping dossiers are Lu Xun (Tier A), Lu Yao, Chen Zhongshi and Qian Zhongshu (Tier B), Mo Yan, A Lai, Wang Anyi and Zhang Wei (Tier C), plus Hemingway (quotations limited to pre-1928 public-domain works), John Williams and Chekhov (English branch, zero quotation). `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
 
 ## Roadmap
 

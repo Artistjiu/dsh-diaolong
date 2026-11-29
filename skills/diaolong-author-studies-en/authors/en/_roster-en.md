@@ -10,6 +10,8 @@ Scope (user-decided): **Nobel Prize laureates and other influential writers**, E
 | Author | Tier | Notes |
 |--------|------|-------|
 | Ernest Hemingway | A/B mixed · quotations limited to pre-1928 public-domain works | ✅ `hemingway.md` |
+| John Williams | Tier B · d. 1994 | ✅ `williams.md` · zero-quotation |
+| Anton Chekhov | Tier A · d. 1904 | ✅ `chekhov.md` · Russian author via English translation, zero-quotation |
 
 ## Nobel laureates & influential writers (expansion queue)
 

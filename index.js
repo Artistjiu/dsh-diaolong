@@ -291,7 +291,7 @@ function renderLintReport(args, value) {
       lines.push(`  - 建议：${issue.suggestion}`)
     }
   }
-  lines.push('', '> 本工具只查表面指标；逻辑、叙事与人设请配合 diaolong-critique 七层审校。')
+  lines.push('', '> 本工具只查表面指标；逻辑、叙事与人设请配合 diaolong-critique 七层审校（审小说时它会接催更姬核对人物卡与伏笔台账）。')
   return [{ type: 'text', text: lines.join('\n') }]
 }
 
@@ -303,7 +303,7 @@ const CONVERT_PARAMETERS = {
       type: 'string',
       enum: ['style', 'technique', 'gongwen'],
       description:
-        '选用的档案类别：style=热门文风（20 种），technique=文笔技法（16 种），gongwen=公文文种（11 种）',
+        '选用的档案类别：style=热门文风（26 种），technique=文笔技法（16 种），gongwen=公文文种（11 种）',
     },
     target: {
       type: 'string',
@@ -396,7 +396,7 @@ export function apply(ctx = {}) {
           defineTool({
             name: 'diaolong_convert',
             description:
-              '雕龙风格/技法/公文档案调用：按 mode（style 文风/technique 技法/gongwen 公文）与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。用户要求“用某风格/某技法/某文种改写”时选择本工具；用户没指定风格时，style 模式 target 传 auto 可先自动选型再改写。',
+              '雕龙风格/技法/公文档案调用：按 mode（style 文风/technique 技法/gongwen 公文）与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。用户要求“用某风格/某技法/某文种改写”时选择本工具；用户没指定风格时，style 模式 target 传 auto 可先自动选型再改写。改写某部小说片段时，先调用催更姬工具（cuigengji_project/cuigengji_memory/cuigengji_plan）加载人物卡、设定与伏笔，把相关约束并入改写要求，避免改写后人物声口与设定漂移。',
             parameters: CONVERT_PARAMETERS,
             output: { schema: CONVERT_OUTPUT_SCHEMA, render: renderConvertGuide },
             async execute(args) {

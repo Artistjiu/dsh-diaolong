@@ -28,7 +28,7 @@ Division of labor with the atlas: profiles set the tone (one primary style at a 
 
 Technique dossiers for **Mao Dun Literature Prize, Nobel Prize laureates, and other influential writers**. Each dossier contains: author positioning, three to five learnable techniques, examples cited under copyright tiers, executable imitation exercises for AI, and common failure modes.
 
-- Shipping dossiers: Lu Xun (Tier A public domain), Lu Yao and Chen Zhongshi (Tier B deceased, protected), Mo Yan, A Lai and Wang Anyi (Tier C living — original analysis only).
+- Shipping dossiers: Lu Xun (Tier A public domain), Lu Yao, Chen Zhongshi and Qian Zhongshu (Tier B deceased, protected), Mo Yan, A Lai, Wang Anyi and Zhang Wei (Tier C living — original analysis only).
 - `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works, as the expansion list for future dossiers.
 
 **Copyright tier discipline** (enforced while writing and quoting):
@@ -39,11 +39,11 @@ Technique dossiers for **Mao Dun Literature Prize, Nobel Prize laureates, and ot
 
 ### 4. diaolong-author-studies-en · Author Technique Dossiers (English)
 
-The English branch, under the same tier discipline. First-batch dossier: Hemingway (quotations limited to pre-1928 public-domain works only).
+The English branch, under the same tier discipline. First-batch dossiers: Hemingway (quotations limited to pre-1928 public-domain works only), John Williams and Chekhov (both zero-quotation).
 
 ### 5. diaolong-critique · Literary Critique
 
-A seven-layer review (language, rhythm, characterization, logic, foreshadowing, spoilers, style) for finished AI text, plus **Chinese and English AI-flavor word lists** with replacements: trimming adverb abuse, empty metaphors, overused "仿佛" ("as if"), parallel-structure overload, idiom stacking, and other machine-sounding habits. Output is a P0/P1/P2-severity issue list with concrete fixes.
+A seven-layer review (language, rhythm, characterization, logic, foreshadowing, spoilers, style) for finished AI text, plus **Chinese and English AI-flavor word lists** with replacements: trimming adverb abuse, empty metaphors, overused "仿佛" ("as if"), parallel-structure overload, idiom stacking, and other machine-sounding habits. Output is a P0/P1/P2-severity issue list with concrete fixes. **When reviewing a novel it connects to Cuigengji first** (cuigengji_* tools): after loading character cards, the foreshadowing ledger, and settings, the characterization layer checks voice/knowledge/behavior/relations against the cards, the foreshadowing layer checks the ledger for unregistered plants and broken threads, and the spoiler layer checks the outline for premature reveals; layers that cannot be verified are marked "not checked" in a dedicated table instead of silently running generic.
 
 ### 6. diaolong-gongwen · Officialese / Official-Document Zone
 
