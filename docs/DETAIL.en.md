@@ -18,9 +18,9 @@ Definitions, tell-tale features, use cases, and self-check lists for sixteen cor
 
 ### 2. diaolong-style-profiles · Popular Style Profiles
 
-Twenty mainstream writing styles as ready-made "style packages" (portrait + features + signature lines + use cases + pitfalls + compatible techniques):
+Twenty-six mainstream writing styles as ready-made "style packages" (portrait + features + signature lines + use cases + pitfalls + compatible techniques):
 
-wenyi literary-illness ("Zhang Jiajia-style" Jiangnan prose), student naivete, gufeng classical, webnovel power-fantasy, sweet romance, cold suspense, rustic idyll (Shen Congwen / Wang Zengqi school), prose-poetic, light-novel translationese, melancholy net-native, Beijing colloquial, Hong Kong urban, Wang Xiaobo-esque rational absurdism, wuxia jianghu (Jin Yong / Gu Long school), xuanhuan-xianxia cultivation, urban healing (midnight-diner style), Republican Shanghai (Eileen Chang-esque), cyberpunk, historical power-struggle, officialese (solemn, standardized official style).
+wenyi literary-illness ("Zhang Jiajia-style" Jiangnan prose), student naivete, gufeng classical, webnovel power-fantasy, sweet romance, cold suspense, rustic idyll (Shen Congwen / Wang Zengqi school), prose-poetic, light-novel translationese, melancholy net-native, Beijing colloquial, Hong Kong urban, Wang Xiaobo-esque rational absurdism, wuxia jianghu (Jin Yong / Gu Long school), xuanhuan-xianxia cultivation, urban healing (midnight-diner style), Republican Shanghai (Eileen Chang-esque), cyberpunk, historical power-struggle, officialese (solemn, standardized official style), hard sci-fi, western epic fantasy, folk horror, tragic romance, workplace intrigue, military grit.
 
 Division of labor with the atlas: profiles set the tone (one primary style at a time, at most one primary + one auxiliary), the atlas handles execution. Profiles describe style archetypes only and copy no specific work.
 
@@ -71,7 +71,7 @@ One-click rewriting of a passage toward a chosen target; when the AI calls it, a
 
 - Parameters: `mode` (style / technique / gongwen), `target` (a dossier name such as "王小波式", "白描", or "请示"; style mode also accepts `auto` for smart style matching), and `text` (the passage to rewrite).
 - Implementation: reads the matching section from `~/.dsh/skills/diaolong-*/SKILL.md` (style / technique / document-type sections), uses it as system context, and rewrites with the default model; `gongwen` mode additionally injects the truth red lines.
-- **Smart matching (`target=auto`, style mode only)**: first judges the text in three steps (nature / audience / mood) per the style-selection guide, picks a primary style (optionally one complementary auxiliary), then rewrites with the primary style's full dossier; the first line of the result is tagged 「〔选型〕主：X｜辅：Y」. The host path runs it as two passes (selection, then rewrite — higher quality); the tool path returns the selection guide plus a 20-style digest for the calling AI to use.
+- **Smart matching (`target=auto`, style mode only)**: first judges the text in three steps (nature / audience / mood) per the style-selection guide, picks a primary style (optionally one complementary auxiliary), then rewrites with the primary style's full dossier; the first line of the result is tagged 「〔选型〕主：X｜辅：Y」. The host path runs it as two passes (selection, then rewrite — higher quality); the tool path returns the selection guide plus a 26-style digest for the calling AI to use.
 - The tool path returns a structured guide (no double billing) and the calling AI performs the rewrite itself; the UI panel's one-click path goes through the host remote service `diaolong.convert` — the same dossiers and algorithm.
 
 ## UI panel
@@ -79,7 +79,7 @@ One-click rewriting of a passage toward a chosen target; when the AI calls it, a
 After installation a "Diaolong" panel appears in the Web GUI sidebar, with four tabs:
 
 - **Prose checkup**: paste text (20k chars max; zh/en/auto), one click → a report with stat cards, density bars (yellow/red above thresholds), AI-flavor chips, and a P1/P2 issue list; copy the Markdown report or copy a "rewrite prompt" to bring into a chat and have the AI rewrite accordingly.
-- **Style profiles / Technique atlas**: type text once at the top, then click any style card (20) or technique card (16) for an instant in-panel rewrite; the Style profiles tab also has an **Auto-match card** at the top — with no style in mind, the AI first picks the best-fitting style, then rewrites; on older hosts without the remote service the UI falls back to copying a rewrite prompt.
+- **Style profiles / Technique atlas**: type text once at the top, then click any style card (26) or technique card (16) for an instant in-panel rewrite; the Style profiles tab also has an **Auto-match card** at the top — with no style in mind, the AI first picks the best-fitting style, then rewrites; on older hosts without the remote service the UI falls back to copying a rewrite prompt.
 - **Officialese**: 11 document-type cards (notice / request / report / reply / letter / minutes / circular / decision / speech / work summary / brief report, each with a one-line use case) + one-click conversion + a truth-red-lines notice.
 
 In-chat `diaolong_lint` tool calls render as a rich report card (issue summary + copy report).

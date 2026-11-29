@@ -19,7 +19,7 @@ The name comes from *Wenxin Diaolong* (《文心雕龙》), the classic of Chine
 | Skill | What it does |
 |-------|--------------|
 | `diaolong-style-atlas` | The style atlas: baimiao / synaesthesia / image systems / iceberg omission / narrative distance / stream of consciousness / rhythm / irony / metaphor & metaphor systems / free indirect discourse / point of view & focalization / dialogue & subtext / significant detail / montage & juxtaposition / sound & euphony / parallelism & repetition — each with definition, tell-tale features, use cases, self-check lists, and combination rules |
-| `diaolong-style-profiles` | Popular style profiles: 20 mainstream writing styles (wenyi literary-illness / student naivete / gufeng classical / webnovel power-fantasy / sweet romance / cold suspense / rustic idyll / prose-poetic / light-novel translationese / melancholy net-native / Beijing colloquial / Hong Kong urban / Wang Xiaobo-esque rational absurdism / wuxia jianghu martial world / xuanhuan-xianxia cultivation / urban healing / Republican-era Shanghai / cyberpunk / historical power-struggle / officialese) with portraits, signature lines, use cases, and pitfalls |
+| `diaolong-style-profiles` | Popular style profiles: 26 mainstream writing styles (wenyi literary-illness / student naivete / gufeng classical / webnovel power-fantasy / sweet romance / cold suspense / rustic idyll / prose-poetic / light-novel translationese / melancholy net-native / Beijing colloquial / Hong Kong urban / Wang Xiaobo-esque rational absurdism / wuxia jianghu martial world / xuanhuan-xianxia cultivation / urban healing / Republican-era Shanghai / cyberpunk / historical power-struggle / officialese / hard sci-fi / western epic fantasy / folk horror / tragic romance / workplace intrigue / military grit) with portraits, signature lines, use cases, and pitfalls, plus a smart style-matching guide |
 | `diaolong-author-studies` | Chinese author technique dossiers: Mao Dun Prize & Nobel laureates and influential writers, with imitation exercises and common failure modes |
 | `diaolong-author-studies-en` | English author technique dossiers (same structure, English branch) |
 | `diaolong-critique` | Literary critique: a seven-layer review plus Chinese/English AI-flavor word lists, output as a P0/P1/P2 issue report |
@@ -35,7 +35,7 @@ The name comes from *Wenxin Diaolong* (《文心雕龙》), the classic of Chine
 A "Diaolong" panel appears in the Web GUI sidebar, sharing the exact same analysis algorithm as the tool:
 
 - **Prose checkup**: paste text → instant report (stat cards, density bars, AI-flavor hits, P1/P2 issue list); copy the report or take it into a chat for rewriting.
-- **Style profiles**: 20 style cards plus an **Auto-match card** (no style in mind — the AI judges nature / audience / mood, picks the best style, then rewrites); type text once, then click a card for an instant in-panel rewrite.
+- **Style profiles**: 26 style cards plus an **Auto-match card** (no style in mind — the AI judges nature / audience / mood, picks the best style, then rewrites); type text once, then click a card for an instant in-panel rewrite.
 - **Technique atlas**: 16 technique quick-reference cards, same one-click rewriting.
 - **Officialese**: 11 document-type cards with one-click conversion + a truth-red-lines notice.
 - One-click rewriting goes through the host remote service `diaolong.convert` (the same dossiers and algorithm as the `diaolong_convert` tool); on older hosts without that service the UI falls back to copying a prompt.
@@ -83,7 +83,7 @@ The first batch is **quality-first**: shipping dossiers are Lu Xun (Tier A), Lu 
 
 - [x] v0.1 complete plugin skeleton + first-batch skills and dossiers
 - [x] `diaolong_lint` prose-health tool (adverb density, AI-flavor frequency, rhythm metrics)
-- [x] Popular style profiles skill (20 styles, incl. wenyi literary-illness, student naivete, and Wang Xiaobo-esque)
+- [x] Popular style profiles skill (26 styles, incl. wenyi literary-illness, student naivete, and Wang Xiaobo-esque)
 - [x] Officialese skill `diaolong-gongwen` (document-type reference, plain-speech conversion, truth red lines)
 - [x] Diaolong UI panel (checkup / style profiles / technique atlas / officialese tabs + tool report card)
 - [ ] Dossier expansion batches (remaining Mao Dun Prize editions, then Nobel laureates writing in Chinese)

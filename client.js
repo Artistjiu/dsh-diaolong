@@ -491,6 +491,54 @@ function analyzeProse(text, options = {}) {
         tech: '冰山留白 · 反讽 · 叙事距离',
         src: '历史权谋题材的共性原型',
       },
+      {
+        name: '硬核科幻', sub: '技术推演的硬朗文风',
+        tagline: '把科幻写得像工程图纸与观测记录——冷静的术语、可推导的技术逻辑与宏大尺度，让想象读起来像真的。',
+        feats: ['术语入文且参与情节：轨道、燃料、光秒，技术名词是剧情零件', '数字与尺度撑真实感：距离、时间、代价都给出可感的数量级', '任务报告式叙述：冷静克制，情绪藏在动作与系统提示里', '推演式危机：麻烦源于物理规律与技术漏洞，而非巧合与阴谋', '工程细节搭景：舱内空气、设备噪音、系统日志，用细节写可信', '宇宙尺度下的人：孤独、渺小、牺牲都是算出来的代价'],
+        risks: ['术语轰炸：名词堆砌却不推动情节，写成说明书', '解释癖：事无巨细科普，节奏拖死', '人物工具化：主角沦为技术展示架', '硬设定软执行：危机一来就开挂，逻辑崩盘'],
+        tech: '白描 · 冰山留白 · 叙事距离 · 节奏',
+        src: '类型原型（无单一作者）',
+      },
+      {
+        name: '西幻史诗', sub: '西方奇幻的史诗腔',
+        tagline: '用编年史与歌谣的口气讲述剑与魔法的世界——长句庄重、名号响亮，个人命运系于王国与诸神。',
+        feats: ['编年史视角：人物是王国、种族与战争的一环，开篇即时代', '名号庄严：封号、世系、古名、地名，念出口自带分量', '长句庄重：从句绵延、节奏如史书朗读', '歌谣与预言入文：谚语、誓词、预言成为情节的注脚与伏笔', '仪式感场面：加冕、誓约、拔剑、送葬，写足庄重', '荣耀与牺牲并存：庄严之下埋着代价'],
+        risks: ['名词轰炸：精灵矮人巨龙齐上阵，世界未立先乱', '史诗腔空转：长句庄重却无事发生，庄严变空洞', '设定失控：魔法随意开挂，代价与边界消失', '翻译腔当史诗腔：英文语序直译，读来夹生'],
+        tech: '意象系统 · 节奏 · 叙事距离 · 排比与复沓',
+        src: '类型原型（无单一作者）',
+      },
+      {
+        name: '惊悚灵异', sub: '民俗怪谈的中式惊悚',
+        tagline: '用最日常的物件与最平常的规矩吓人——老宅、纸钱、土办法，恐惧从熟悉里长出来，越克制越冷。',
+        feats: ['熟悉即恐怖：老宅、祠堂、纸钱、老井、槐树，日常物件染上寒意', '规矩即逻辑：夜路莫回头、别应陌生的喊，禁忌当规则用', '克制白描：越吓人的地方越平静，形容词收着写', '信息错位：人物所见与常理不符，读者先于人物察觉不对', '听觉先行：怪声、童谣、滴水、磨牙，声音比画面先到', '收尾反转：闹鬼的尽头常是人祸，人心比鬼更冷'],
+        risks: ['音效式惊吓：尖叫黑影齐上阵，吓完即忘', '迷信万能：遇事烧纸请神，恐惧被仪式消解', '符号堆砌：纸钱寿材灯笼循环，恐怖成展览', '解释过度：鬼怪来历交代到滴水不漏，恐惧归零'],
+        tech: '冰山留白 · 白描 · 节奏 · 细节聚焦',
+        src: '类型原型（无单一作者）',
+      },
+      {
+        name: '虐恋悲剧', sub: 'BE 美学的遗憾书写',
+        tagline: '把最好的东西当面摔碎——爱得越深，错得越准，遗憾比圆满更用力，读者明知要哭还往下看。',
+        feats: ['前置美好：把甜写足，「本来可以」的瞬间放大到刺眼', '错位生遗憾：误会、时机、家世、生死，一步之差便是一生', '情绪克制：最痛处不哭喊，用动作与沉默写崩溃', '宿命逼近：伏笔早埋，读者眼睁睁看着悲剧走近', '追忆闪回：失去后回放美好镜头，一帧比一帧疼', '旧物即刀：一个约定、一件信物、一句没说完的话，后文全是刀'],
+        risks: ['为虐而虐：车祸绝症天降横祸，悲剧靠概率不靠必然', '低级误会：一句话能说清的事拖三十章', '嚎啕式煽情：哭喊与感叹号堆砌，情绪外放反而廉价', '配角工具化：全员只为拆散主角而活，世界失真'],
+        tech: '意象系统 · 节奏 · 冰山留白 · 叙事距离',
+        src: '类型原型（无单一作者）',
+      },
+      {
+        name: '职场权谋', sub: '都市职场的暗流博弈',
+        tagline: '会议室里的刀光剑影——一句话捧杀、一份邮件甩锅，权力与利益在体面话术下流转，谁天真谁出局。',
+        feats: ['话里有话：表扬是坑、客套是刀，台词底下全是潜台词', '利益算账：站队、功劳、背锅、晋升，人人心里一本账', '信息即权力：预算、人事、风评，谁先知道谁占先手', '体面即武器：表面合规客气，底下使绊子，规则当枪使', '细节见博弈：抄送名单、会议座位、汇报顺序都是信号', '外松内紧：茶水间闲聊与深夜加班同样暗藏杀机'],
+        risks: ['宫斗平移：把后宫话术照搬进写字楼，职场失真', '全员算计：同事全是反派，办公室写成丛林', '复盘式阴谋：布局无过程，翻盘靠旁白解释', '黑话空转：赋能、抓手、闭环当枪使，术语不落地'],
+        tech: '反讽 · 冰山留白 · 叙事距离 · 对话与潜台词',
+        src: '类型原型（无单一作者）',
+      },
+      {
+        name: '军旅热血', sub: '军人骨血的硬朗风',
+        tagline: '硬朗直给的军人气——口令、番号、生死相托，汗水与硝烟里见血性，兄弟情比话语更重。',
+        feats: ['口语直硬：短句、口令、军语入文，不绕弯子', '行动立人：不喊口号，训练、任务、受伤、掩护，靠动作写人', '战友情淬火：托付、断后、抢重担，情义在生死里立住', '纪律为底、血性为色：服从是常态，亮剑是底色', '硬朗环境：靶场、营房、演训场、边境线，场景自带金属与泥土味', '仪式感庄重：授衔、点名、告别、祭奠，庄重处不煽情'],
+        risks: ['口号式热血：通篇空喊，没有具体的人与事', '爽文化战争：主角无敌开挂，牺牲廉价，战争失真', '面瘫硬汉：只有硬没有温度，人物空心', '装备堆砌：枪械型号术语轰炸，情节停摆'],
+        tech: '白描 · 节奏 · 冰山留白 · 细节聚焦',
+        src: '类型原型（无单一作者）',
+      },
     ];
 
     // ===== 技法地图数据（速查版，完整自检清单见 diaolong-style-atlas 技能）=====
@@ -598,8 +646,8 @@ function analyzeProse(text, options = {}) {
       gwPlainBtn: '复制转写提示',
       gwRedline: '真实性红线',
       gwRedlineBody: '不虚构数据案例、政策法规须核验、AI 稿需人工复核后方可使用',
-      gwCardPrompt: '你是资深机关文秘。请把以下内容转写成一篇规范、真实、能直接送审的【{type}】公文。\n要求：按该文种结构组织（标题/主送机关/缘由/事项/要求/落款）；庄重、准确、朴实、精炼；把白话信息重组为公文逻辑，不是逐句换词。\n真实性红线：不虚构任何数据与事实，未知信息用「××」占位；政策文号不得编造；不越权承诺、不写空表态。\n输出：公文全文（含标题与落款位）+ 文末「〔待补信息〕」清单逐项列出所有「××」，如无则省。\n\n材料如下：\n\n',
-      gwPlainPrompt: '你是资深机关文秘。请把下面这段白话信息转化为规范的公文表达：\n要求：庄重、准确、朴实、精炼；把信息重组为「缘由→事项→要求」的公文逻辑；事实原样保留、不增不减；不写空话套话。\n真实性红线：未知数字与信息用「××」占位；不虚构政策依据。\n只输出转化后的正文。\n\n白话原文：\n\n{text}',
+      gwCardPrompt: '你是资深机关文秘。请把以下材料写成一篇真实、规范、能直接送审的【{type}】。\n先清点材料：已给出的事实（谁、何时、何地、何事、结果）、材料暗示但没明说的要素（发文目的、主送对象）、待补信息（数字、日期、人名、文件号）。\n再搭骨架：按该文种结构组织（标题/主送机关/缘由/事项/要求/落款），材料里有的部分写足，没有的不硬凑；一段一意，结论放段首。\n官话转化：不是逐句换词，而是把白话重组为公文逻辑——点明目的、支撑理由、提出要求、给出依据，再落笔；措辞庄重、准确、朴实、精炼，形容词与程度副词克制，让事实自己说话。\n真实性红线（这是文秘的分寸）：不虚构任何数据、数字、人名、地名、案例、引文与政策文号；材料没给的写「××」并在文末「〔待补信息〕」逐项列出；拿不准的政策依据写「××〔请核实〕」；不越权承诺、不替领导表态。\n输出：公文全文（含标题与落款位）+ 文末「〔待补信息〕」清单（无「××」则省）。\n\n材料如下：\n\n',
+      gwPlainPrompt: '你是资深机关文秘。请把下面这段白话信息转化为规范的公文表达。\n先判断信息性质：是汇报成绩、请示事项、部署工作，还是通报情况？这决定逻辑骨架。\n再重组：不是逐句换词，而是先想清楚每句话在公文里该承担什么职能——点明目的、支撑理由、提出要求、给出依据，再落笔；措辞庄重、准确、朴实、精炼，句式长短跟着职能走，短句传要求、长句载依据。\n真实性红线（这是文秘的分寸）：不虚构任何数据与事实，未知信息用「××」占位；政策依据不得编造，拿不准写「××〔请核实〕」。\n只输出转化后的正文。\n\n白话原文：\n\n{text}',
       convertPlaceholder: '把要改写的文字粘进来，点一张卡片立即改写…',
       convertBtn: '改写',
       converting: '正在改写…',
@@ -682,8 +730,8 @@ function analyzeProse(text, options = {}) {
       gwPlainBtn: 'Convert now',
       gwRedline: 'Truth red lines',
       gwRedlineBody: 'No fabricated data or cases; laws and policies must be verified; AI drafts need human review before use',
-      gwCardPrompt: 'You are a senior government clerk. Turn the following material into a proper, factual, submission-ready official {type}.\nRequirements: follow the document structure (title / addressee / grounds / matters / requirements / signature block); solemn, accurate, plain, concise; reorganize plain speech into official logic — do not translate word by word.\nTruth red line: fabricate no data or facts; mark unknown information with "××"; never invent policy titles or document numbers; make no unauthorized commitments or empty pledges.\nOutput: the full document (title and signature block included) plus a "[To be filled]" list enumerating every "××" — omit the list when there are none.\n\nMaterial:\n\n',
-      gwPlainPrompt: 'You are a senior government clerk. Convert the plain speech below into proper official prose:\nRequirements: solemn, accurate, plain, concise; reorganize the information into official logic (grounds → matters → requirements); keep every fact exactly as given, add nothing, remove nothing; no empty boilerplate.\nTruth red line: mark unknown figures and information with "××"; invent no policy grounds.\nOutput only the converted text.\n\nPlain speech:\n\n{text}',
+      gwCardPrompt: 'You are a senior government clerk. Draft the material below into a factual, proper, submission-ready {type}.\nFirst take stock: given facts (who / when / where / what / outcome), elements implied but unstated (purpose of the document, addressee), and missing information (figures, dates, names, document numbers).\nThen build the skeleton: follow the document structure (title / addressee / grounds / matters / requirements / signature block); write fully the parts the material supports and do not pad the rest; one idea per paragraph, conclusion first.\nOfficialese conversion: do not translate word by word — first decide what each sentence must do in the document (state the purpose, support the grounds, issue the requirement, cite the basis), then write; solemn, accurate, plain, concise; keep adjectives and intensifiers restrained and let the facts speak.\nTruth red line (this is a clerk\'s discretion, not a rulebook): fabricate no data, figures, names, places, cases, quotations or document numbers; mark anything the material does not give with "××" and list every "××" in a final "[To be filled]" section; cite uncertain policy grounds as "×× [verify]"; make no unauthorized commitments and do not speak for the leadership.\nOutput: the full document (title and signature block included) plus the "[To be filled]" list — omit the list when there are none.\n\nMaterial:\n\n',
+      gwPlainPrompt: 'You are a senior government clerk. Convert the plain speech below into proper official prose.\nFirst judge what the information is: reporting results, requesting approval, deploying work, or circulating a situation? That decides the logical skeleton.\nThen reorganize: do not translate word by word — first decide what each sentence must do in official prose (state the purpose, support the grounds, issue the requirement, cite the basis), then write; solemn, accurate, plain, concise; sentence length follows function — short sentences carry requirements, long ones carry grounds and background.\nTruth red line (this is a clerk\'s discretion, not a rulebook): fabricate no data or facts; mark unknown information with "××"; invent no policy grounds — cite uncertain ones as "×× [verify]".\nOutput only the converted text.\n\nPlain speech:\n\n{text}',
       convertPlaceholder: 'Paste the text to rewrite, then click a card to convert…',
       convertBtn: 'Convert',
       converting: 'Converting…',
@@ -1002,7 +1050,7 @@ function analyzeProse(text, options = {}) {
     function StylesTab({ t, ctx }) {
       const cv = useConverter(t, ctx, 'style');
       const [copied, setCopied] = useState('');
-      const autoPrompt = '你是文学风格选型师。请先判断下面文字最适合哪种风格：按文本性质（叙事/抒情/议论/娱乐/公务）、读者场景、情绪基调三步判断，从雕龙文风谱系 20 种风格中选一个主风格（最多再加一个气质互补的辅风格），再用主风格完成改写：特征挑 2–3 个落实、雷区一律避开、事实与情节不变、长度与原文相当、不用「仿佛」「似乎」「不禁」等 AI 腔词、原创表达。\n输出格式：第一行「〔选型〕主：X｜辅：Y（或无）」，第二行起只输出改写正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+      const autoPrompt = '你是文学风格选型师。请先判断下面文字最适合哪种风格：按文本性质（叙事/抒情/议论/娱乐/公务）、读者场景、情绪基调三步判断，从雕龙文风谱系 26 种风格中选一个主风格（最多再加一个气质互补的辅风格，拿不准就不要辅），再用主风格完成改写：特征挑 2–4 个落实、雷区避开、事实与情节不变、长度与原文相当（±15%）、原文写得好的句子不动、机器味是判断不是禁词表、原创表达。\n输出格式：第一行「〔选型〕主：X｜辅：Y（或无）」，第二行起只输出改写正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
       return h('div', null,
         h(ConvertStrip, { t: t, cv: cv }),
         h('div', { className: 'dl-card dl-card-auto' },
@@ -1021,7 +1069,7 @@ function analyzeProse(text, options = {}) {
         h('div', { className: 'dl-styles' },
           STYLES.map(function (s) {
             const target = s.key || s.name;
-            const prompt = '你是资深文学编辑。请把下面这段文字放进「' + s.name + '」风格的语言世界，而不是往文字上贴标签。\n风格画像：' + s.tagline + '\n核心特征（选 2–3 个与场景匹配的落实）：' + s.feats.join('；') + '\n雷区（一律避开）：' + s.risks.join('；') + '\n纪律：事实与情节不变；长度与原文相当；人称时态不变；不用「仿佛」「似乎」「不禁」等 AI 腔词；原创表达，不模仿任何作者原句；只输出改写后的正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+            const prompt = '你是资深文学编辑。请把下面这段文字放进「' + s.name + '」风格的语言世界——风格是文本自己长出来的声音，不是贴上去的滤镜。\n先诊断原文：场景、情绪、信息要点、已经写好的句子（不要动它）。\n风格画像：' + s.tagline + '\n核心特征（选 2–4 个与场景最匹配的作主攻，判断标准是「能否放大原文已有的情绪」）：' + s.feats.join('；') + '\n雷区（防止风格跑偏，不是刑律）：' + s.risks.join('；') + '\n分寸：事实与情节不变；长度与原文相当（±15%），冗余处可收束、值得展开处可展开；改动最小化，原文写得好的句子不动；机器味是判断不是禁词表——读起来空洞、像在「表演文采」的地方才重写；原创表达，不模仿任何作者原句；只输出改写后的正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
             return h('div', { key: s.name, className: 'dl-card' },
               h('div', null,
                 h('span', { className: 'dl-style-name' }, s.name),
@@ -1052,7 +1100,7 @@ function analyzeProse(text, options = {}) {
         h(ConvertStrip, { t: t, cv: cv }),
         h('div', { className: 'dl-atlas' },
           TECHNIQUES.map(function (x) {
-            const prompt = '你是文笔编辑。请只用「' + x.name + '」这一种技法改写下面的文字：先诊断原文弱点（哪里平、哪里缺画面、哪里太直白），再在技法能见效的地方动刀，不硬用、不炫技。\n技法定义：' + x.def + '\n适用场景：' + x.when + '\n纪律：一次只用这一种技法；原意、人称、题材不变；长度与原文相当；只输出改写后的正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+            const prompt = '你是文笔编辑。请只用「' + x.name + '」这一种技法改写下面的文字：先诊断原文弱点（哪里平、哪里缺画面、哪里太直白、哪里节奏不对），再判断这技法是否对症——对症就动手，不对症宁可少动，不硬用、不炫技。\n技法定义：' + x.def + '\n适用场景：' + x.when + '\n分寸：一次只用这一种技法；选 1–2 个最能见效的段落作切入点，关键处见效胜过句句都动；原意、人称、题材不变；长度与原文相当；只输出改写后的正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
             return h('div', { key: x.name, className: 'dl-card' },
               h('span', { className: 'dl-style-name' }, x.name),
               h('div', { className: 'dl-atlas-def' }, x.def),
