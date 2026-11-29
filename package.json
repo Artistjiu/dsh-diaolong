@@ -1,7 +1,7 @@
 {
   "name": "dsh-diaolong",
-  "version": "0.6.0",
-  "description": "雕龙 — DSH 文学素养插件：技法地图（16 种）、热门文风谱系（26 种）、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）、文学性审校、公文官话专区、diaolong_lint 文笔体检与 diaolong_convert 风格/技法/公文档案调用工具、雕龙 UI 面板（一键直出改写与智能选型），让 AI 写得更像文学、更不像 AI。",
+  "version": "0.7.0",
+  "description": "雕龙 — DSH 文学素养插件：技法地图（16 种）、热门文风谱系（27 种）、名家技法档案（茅盾文学奖 / 诺贝尔文学奖 / 影响力人物）、文学性审校、公文官话专区、diaolong_lint 文笔体检与 diaolong_convert 风格/技法/公文档案调用工具、雕龙 UI 面板（一键直出改写与智能选型），让 AI 写得更像文学、更不像 AI。",
   "type": "module",
   "license": "MIT",
   "icon": "./icon.svg",

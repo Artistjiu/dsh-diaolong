@@ -22,6 +22,39 @@ Files live under `authors/en/` in this skill directory:
 3. **Technique rewrite**: given a passage + one named technique, rewrite using the dossier's rules and explain what changed and why.
 4. **New dossiers** (only on explicit user request): follow `_template-en.md`, obey the tier discipline below, save to `authors/en/<slug>.md`, and mark the roster.
 
+## Close Reading Workflow (the "reading" input)
+
+Given a passage worth learning from (user-supplied or recommended), dissect it into reusable techniques and file the findings. Five steps:
+
+1. **Select a passage**: 100–500 words; pick dialogue, plain description, or a turning point — not summarizing passages.
+2. **Read through and mark**: read the whole passage first, then circle the sentences that make you pause. A pause is a dissection point — you don't need a reason yet.
+3. **Dissect each point**: answer three questions — **who is writing** (point of view and narrative distance), **what is being written** (which information is kept or dropped), **how it is written** (sentence length, word freshness, pacing, imagery, omission, punctuation).
+4. **Classify against the atlas**: map each point to one of the 16 techniques in diaolong-style-atlas; if nothing fits, mark it as a "new technique candidate" and describe it.
+5. **File it**: output the close-reading card below. If the author already has a dossier, merge the card into the matching technique entry; otherwise keep it as material for a future dossier.
+
+Close-reading card template:
+
+```text
+Source: (author · work · location)
+Original line: 〔place the target sentence here〕(apply the copyright tiers to any quotation)
+Technique:
+Dissection: (2–4 sentences: what it does, where the effect comes from)
+Transferable use: (1 sentence: when you could use it)
+```
+
+Discipline:
+
+- 3–5 dissection points per close read; more gets shallow.
+- Quotations follow the copyright tiers above (A-tier allows short quotes; B/C tiers paraphrase only, no original text).
+- Dissections explain *where the effect comes from* — never write empty praise like "it's well written."
+
+## Three-Step Practice (dissect → imitate → one training point per round)
+
+- **Step 1 — Dissective reading**: run the Close Reading Workflow above on one model passage; produce 3–5 cards.
+- **Step 2 — Imitate**: pick only 1 of those techniques for an imitation exercise (format per the dossier's exercise section); don't imitate all of them at once.
+- **Step 3 — One training point per chapter/round**: practice one point at a time. After the exercise, hand it to diaolong-critique's practice-review mode for feedback, and let its "next training point" decide the next round; repeat review → rewrite until the gap narrows.
+- The three steps form a loop, not a one-time process; the same passage supports multiple rounds of dissection, each focusing on a different technique.
+
 ## Copyright tier discipline (mandatory)
 
 Classify the author before quoting anything:

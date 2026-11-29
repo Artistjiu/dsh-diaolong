@@ -41,6 +41,7 @@ export const STYLE_NAMES = [
   '虐恋悲剧',
   '职场权谋',
   '军旅热血',
+  '现实主义白描',
 ]
 
 export const TECHNIQUE_NAMES = [
