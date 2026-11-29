@@ -43,6 +43,18 @@
 
 客户端 UI 由 `ui-template.js` + `build-client.mjs` 生成：`node build-client.mjs` 产出 `client.js`（把 `prose_lint.js` 的体检逻辑内联进 UI，两处共用同一套算法，永不漂移）。
 
+## 完整写作工作流（总纲）
+
+1. **定调** —— `diaolong-style-profiles`：按选型指南定风格；没想法时用 `auto` 智能选型（`diaolong_convert` 的 target=`auto`，或面板智能选型卡）。
+2. **选技法** —— `diaolong-style-atlas`：按症状配技法，16 技法对症取用，一次只上 1–2 种。
+3. **写** —— 写正文或仿写；用 `diaolong_convert` 一键改写，或面板选卡一键直出。
+4. **审** —— `diaolong-critique`：七层审校；审小说时先接催更姬（cuigengji_* 工具）核对人物卡、伏笔台账与设定。
+5. **练** —— `diaolong-author-studies`：精读拆解 + 三步练法 + 练习批改，批改 → 再写闭环。
+
+公文场景走 `diaolong-gongwen`（文种速查 → 白话转官话 → 语体与真实性红线自检）。
+
+五个环节可以单用，串起来就是完整的文学素养训练回路。
+
 ## 版权分级纪律
 
 所有档案遵守三层分级，内置在技能本身：

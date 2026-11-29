@@ -5,6 +5,7 @@ To create a dossier: copy this template, save as `authors/en/<author-slug>.md`, 
 ## Filling notes
 
 - **How it works**: write "how to think, how to execute, why it works" in 3–5 sentences, at the level of actions (what to cut, what to add, where in the sentence).
+- **Corresponding atlas technique**: note which of diaolong-style-atlas's sixteen techniques this entry corresponds to (multiple allowed; mark "no direct equivalent" when none applies).
 - **Examples**: Tier C — all self-written, labeled "Original imitation example"; Tier B — minimal commentarial quotation or self-written; Tier A — 1–2 sentence quotations, ≤3 per dossier, sourced.
 - **Exercises**: 3 prompts, each with scene + length limit + the technique to verify.
 - **Failure modes**: the most common imitator mistakes (overdoing, surface imitation, wrong scene), each with a correction.

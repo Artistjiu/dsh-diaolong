@@ -15,7 +15,7 @@ The quiet grandeur of an ordinary life, told at a distance without a single rais
 
 ## Technique 1 · Distanced third-person reportage
 
-**How it works**: The camera stays fixed at arm's length. Whatever happens — birth, betrayal, death — is reported in the same level voice: subject, verb, object, a fact among facts. The narrator never enters the character's mind to praise or accuse him; the reader learns the inner life only through what the man does and leaves undone. Distance is not coldness: it is trust in the material. The more unbearable the event, the steadier the prose. To execute: cut every authorial comment, every "he felt as if," every exclamation; let the sentence order do the feeling.
+**How it works**: The camera stays fixed at arm's length. Whatever happens — birth, betrayal, death — is reported in the same level voice: subject, verb, object, a fact among facts. The narrator never enters the character's mind to praise or accuse him; the reader learns the inner life only through what the man does and leaves undone. Distance is not coldness: it is trust in the material. The more unbearable the event, the steadier the prose. To execute: cut every authorial comment, every "he felt as if," every exclamation; let the sentence order do the feeling. [atlas: Narrative distance]
 
 **Example** (original imitation example):
 > He sat through the meeting as he had sat through all the meetings of his life, his hands folded on the table. When his name was read from the list, he did not look up. The name meant what it meant; it had been decided long before, and not by him.
@@ -24,7 +24,7 @@ The quiet grandeur of an ordinary life, told at a distance without a single rais
 
 ## Technique 2 · Emotion through action
 
-**How it works**: Love, hate, disappointment are never named. They are *done*. A man's feeling for his wife is in the way he sets down a cup; his rage is in the careful closing of a door. The writer's task is to find the one gesture that is both this character's alone and true for every reader. Interiority is earned, not granted: show the action first, hold it, and the reader supplies the feeling that the prose refuses to state. Resist the temptation to explain afterward ("he did this because…"); the gesture is the explanation.
+**How it works**: Love, hate, disappointment are never named. They are *done*. A man's feeling for his wife is in the way he sets down a cup; his rage is in the careful closing of a door. The writer's task is to find the one gesture that is both this character's alone and true for every reader. Interiority is earned, not granted: show the action first, hold it, and the reader supplies the feeling that the prose refuses to state. Resist the temptation to explain afterward ("he did this because…"); the gesture is the explanation. [atlas: Baimiao, Iceberg]
 
 **Example** (original imitation example):
 > She placed the letter in the center of the desk, straightened it once, and left the room without touching anything else. In the hallway she stood a moment, one hand flat against the wall, then walked out to the garden and began, without gloves, to pull the dead stems from the roses.
@@ -33,7 +33,7 @@ The quiet grandeur of an ordinary life, told at a distance without a single rais
 
 ## Technique 3 · The dignity of the unremarkable
 
-**How it works**: Williams treats an obscure professor's life with the same seriousness a historian gives an emperor — because scale of fame is not scale of meaning. The technique: refuse to apologize for the character's smallness. His marriage, his career, his one book are written without irony and without inflation. Structure follows: the novel grants his whole life its full length, because ordinary time is the subject. The reader is forbidden the easy condescension; by the end, the unremarkable life has been shown to be the only kind most of us have, and enough.
+**How it works**: Williams treats an obscure professor's life with the same seriousness a historian gives an emperor — because scale of fame is not scale of meaning. The technique: refuse to apologize for the character's smallness. His marriage, his career, his one book are written without irony and without inflation. Structure follows: the novel grants his whole life its full length, because ordinary time is the subject. The reader is forbidden the easy condescension; by the end, the unremarkable life has been shown to be the only kind most of us have, and enough. [atlas: no direct equivalent]
 
 **Example** (original imitation example):
 > For thirty years he taught the same course, and in all that time he altered little: a note added in the margin, a paragraph rewritten, one line of a lecture struck through and put back. His students forgot him as soon as the term ended. The course did not change the world, and that was not what it was for.
@@ -42,7 +42,7 @@ The quiet grandeur of an ordinary life, told at a distance without a single rais
 
 ## Technique 4 · Anti-climax structure
 
-**How it works**: The moments other novels stage as climaxes — a confession, a confrontation, a death — Williams lets happen offstage, in a subordinate clause, or between chapters. The real scenes are the long afternoons when nothing appears to happen and everything is decided. Structure carries the meaning: a life is not shaped by its loud moments but by what the person quietly accepts. To execute: identify your scene's expected climax, then remove it and write the morning after; the accumulation of after-mornings becomes the form.
+**How it works**: The moments other novels stage as climaxes — a confession, a confrontation, a death — Williams lets happen offstage, in a subordinate clause, or between chapters. The real scenes are the long afternoons when nothing appears to happen and everything is decided. Structure carries the meaning: a life is not shaped by its loud moments but by what the person quietly accepts. To execute: identify your scene's expected climax, then remove it and write the morning after; the accumulation of after-mornings becomes the form. [atlas: Iceberg]
 
 **Example** (original imitation example):
 > The quarrel, when it came, was over in a few sentences, and neither of them could later say what had been said. He remembered only that she had looked at him once, the way one looks at a house one has decided to leave, and that the next morning the table was set as always, and neither of them sat down.

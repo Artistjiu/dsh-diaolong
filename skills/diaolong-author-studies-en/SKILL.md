@@ -19,8 +19,40 @@ Files live under `authors/en/` in this skill directory:
 
 1. **Look up**: `ls authors/en/`, then read the dossier. If missing, check `_roster-en.md` and tell the user the dossier isn't built yet (the first batch is quality-first).
 2. **Imitation exercises**: use the dossier's exercise section to generate 3 short original pieces, then self-check against the failure modes.
-3. **Technique rewrite**: given a passage + one named technique, rewrite using the dossier's rules and explain what changed and why.
-4. **New dossiers** (only on explicit user request): follow `_template-en.md`, obey the tier discipline below, save to `authors/en/<slug>.md`, and mark the roster.
+3. **New dossiers** (only on explicit user request): follow `_template-en.md`, obey the tier discipline below, save to `authors/en/<slug>.md`, and mark the roster.
+
+## Technique Rewrite Mode (rewrite with an author's technique)
+
+Given a passage + one named technique from a writer, use this mode: change only the sentences farthest from the technique, and explain what changed and why.
+
+**Inputs** (three):
+
+1. **Passage to rewrite**: ideally ≤2000 words; split longer texts into sections first.
+2. **Target author + technique**: e.g. "Hemingway's iceberg omission" — must name a specific technique entry in the dossier, never just "make it more Hemingway."
+3. **Rewrite goal**: style unification / demonstration / finding the feel — pick one; the goal sets the depth of the rewrite.
+
+**Steps** (four):
+
+1. **Read the dossier**: read the target technique entry in the original — read techniques, not style adjectives.
+2. **Diagnose the passage**: find the sentences farthest from the target technique, at most 3, naming specific sentences.
+3. **Cut**: change only the diagnosed sentences, leave the rest untouched — minimal intervention.
+4. **Compare**: read before and after side by side, self-check each gap; if the gap remains, go back to step 2.
+
+**Output format**:
+
+```text
+# Technique rewrite · {author}'s {technique}
+## Rewritten text
+## Change list
+| Location | Original | Rewritten | Why (which rule of the technique) |
+## Untouched parts (1–2 items, optional)
+```
+
+**Discipline**:
+
+- "Why" must cite the technique entry's original text (which rule it follows), never empty praise like "it has more flavor."
+- Don't touch the parts that are already right; a technique rewrite is surgical, not a full rewrite.
+- Quotations obey this skill's copyright tier discipline (A-tier: short quotes; B/C tiers: paraphrase only).
 
 ## Close Reading Workflow (the "reading" input)
 
@@ -86,3 +118,4 @@ Execution rules:
 - One or two techniques at a time — cramming every feature of a writer into one passage produces cosplay, not learning.
 - Every rewrite ends with a check against diaolong-style-atlas self-check lists.
 - Dossiers are living documents: user-approved insights (e.g. where a technique fails) get written back with a note.
+- For the complete workflow (set the tone → pick techniques → write → critique → practice), see "Complete Writing Workflow" in the README.

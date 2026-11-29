@@ -22,7 +22,6 @@ Scope (user-decided): **Nobel Prize laureates and other influential writers**, E
 | James Joyce | B (d. 1941) |
 | Toni Morrison | C (living → B after 2019; d. 2019, treat as B) |
 | Gabriel García Márquez | B (d. 2014; Spanish-language, include on request) |
-| Anton Chekhov | A |
 | Gustave Flaubert | A |
 | Jorge Luis Borges | B (d. 1986; Spanish-language, include on request) |
 | Flannery O'Connor | B (d. 1964) |
