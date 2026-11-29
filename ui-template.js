@@ -284,8 +284,8 @@ window.__ModuleLoader__.load({
       gwPlainBtn: '复制转写提示',
       gwRedline: '真实性红线',
       gwRedlineBody: '不虚构数据案例、政策法规须核验、AI 稿需人工复核后方可使用',
-      gwCardPrompt: '请把以下内容改写成规范的【{type}】公文，文风庄重准确朴实，不虚构任何数据与事实，未知信息用「××」占位：\n\n',
-      gwPlainPrompt: '请把下面这段白话信息转化为规范的公文表达，保持事实原样、不增不减，未知数字用「××」占位：\n\n{text}',
+      gwCardPrompt: '你是资深机关文秘。请把以下内容转写成一篇规范、真实、能直接送审的【{type}】公文。\n要求：按该文种结构组织（标题/主送机关/缘由/事项/要求/落款）；庄重、准确、朴实、精炼；把白话信息重组为公文逻辑，不是逐句换词。\n真实性红线：不虚构任何数据与事实，未知信息用「××」占位；政策文号不得编造；不越权承诺、不写空表态。\n输出：公文全文（含标题与落款位）+ 文末「〔待补信息〕」清单逐项列出所有「××」，如无则省。\n\n材料如下：\n\n',
+      gwPlainPrompt: '你是资深机关文秘。请把下面这段白话信息转化为规范的公文表达：\n要求：庄重、准确、朴实、精炼；把信息重组为「缘由→事项→要求」的公文逻辑；事实原样保留、不增不减；不写空话套话。\n真实性红线：未知数字与信息用「××」占位；不虚构政策依据。\n只输出转化后的正文。\n\n白话原文：\n\n{text}',
       convertPlaceholder: '把要改写的文字粘进来，点一张卡片立即改写…',
       convertBtn: '改写',
       converting: '正在改写…',
@@ -364,8 +364,8 @@ window.__ModuleLoader__.load({
       gwPlainBtn: 'Convert now',
       gwRedline: 'Truth red lines',
       gwRedlineBody: 'No fabricated data or cases; laws and policies must be verified; AI drafts need human review before use',
-      gwCardPrompt: 'Rewrite the following content as a proper official {type} in a solemn, accurate, plain style; do not fabricate any data or facts; mark unknown information with "××":\n\n',
-      gwPlainPrompt: 'Convert the following plain speech into proper official prose; keep the facts exactly as they are, add nothing, remove nothing; mark unknown figures with "××":\n\n{text}',
+      gwCardPrompt: 'You are a senior government clerk. Turn the following material into a proper, factual, submission-ready official {type}.\nRequirements: follow the document structure (title / addressee / grounds / matters / requirements / signature block); solemn, accurate, plain, concise; reorganize plain speech into official logic — do not translate word by word.\nTruth red line: fabricate no data or facts; mark unknown information with "××"; never invent policy titles or document numbers; make no unauthorized commitments or empty pledges.\nOutput: the full document (title and signature block included) plus a "[To be filled]" list enumerating every "××" — omit the list when there are none.\n\nMaterial:\n\n',
+      gwPlainPrompt: 'You are a senior government clerk. Convert the plain speech below into proper official prose:\nRequirements: solemn, accurate, plain, concise; reorganize the information into official logic (grounds → matters → requirements); keep every fact exactly as given, add nothing, remove nothing; no empty boilerplate.\nTruth red line: mark unknown figures and information with "××"; invent no policy grounds.\nOutput only the converted text.\n\nPlain speech:\n\n{text}',
       convertPlaceholder: 'Paste the text to rewrite, then click a card to convert…',
       convertBtn: 'Convert',
       converting: 'Converting…',
@@ -684,7 +684,7 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dl-styles' },
           STYLES.map(function (s) {
             const target = s.key || s.name;
-            const prompt = '请以「' + s.name + '（' + s.sub + '）」风格改写下面的文字。\n风格画像：' + s.feats.slice(0, 4).join('；') + '。\n雷区提醒：' + s.risks.slice(0, 2).join('；') + '。\n要求：原创表达，不模仿任何在世或保护期内作者的原句；保持内容原意。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+            const prompt = '你是资深文学编辑。请把下面这段文字放进「' + s.name + '」风格的语言世界，而不是往文字上贴标签。\n风格画像：' + s.tagline + '\n核心特征（选 2–3 个与场景匹配的落实）：' + s.feats.join('；') + '\n雷区（一律避开）：' + s.risks.join('；') + '\n纪律：事实与情节不变；长度与原文相当；人称时态不变；不用「仿佛」「似乎」「不禁」等 AI 腔词；原创表达，不模仿任何作者原句；只输出改写后的正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
             return h('div', { key: s.name, className: 'dl-card' },
               h('div', null,
                 h('span', { className: 'dl-style-name' }, s.name),
@@ -715,7 +715,7 @@ window.__ModuleLoader__.load({
         h(ConvertStrip, { t: t, cv: cv }),
         h('div', { className: 'dl-atlas' },
           TECHNIQUES.map(function (x) {
-            const prompt = '请只运用「' + x.name + '」这一技法改写下面的文字。\n技法定义：' + x.def + '\n使用场景：' + x.when + '\n要求：只输出改写后的正文，不改变原意。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+            const prompt = '你是文笔编辑。请只用「' + x.name + '」这一种技法改写下面的文字：先诊断原文弱点（哪里平、哪里缺画面、哪里太直白），再在技法能见效的地方动刀，不硬用、不炫技。\n技法定义：' + x.def + '\n适用场景：' + x.when + '\n纪律：一次只用这一种技法；原意、人称、题材不变；长度与原文相当；只输出改写后的正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
             return h('div', { key: x.name, className: 'dl-card' },
               h('span', { className: 'dl-style-name' }, x.name),
               h('div', { className: 'dl-atlas-def' }, x.def),
