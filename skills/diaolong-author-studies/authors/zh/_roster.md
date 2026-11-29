@@ -17,6 +17,13 @@
 | 王安忆 | C 类 · 在世 | ✅ `wang-anyi.md`，仅原创分析 |
 | 钱钟书 | B 类 · 已故保护期内 | ✅ `qian-zhongshu.md`，仅原创分析 |
 | 张炜 | C 类 · 在世 | ✅ `zhang-wei.md`，仅原创分析 |
+| 贾平凹 | C 类 · 在世 | ✅ `jia-pingwa.md`，仅原创分析 |
+| 迟子建 | C 类 · 在世 | ✅ `chi-zijian.md`，仅原创分析 |
+| 刘震云 | C 类 · 在世 | ✅ `liu-zhenyun.md`，仅原创分析 |
+| 苏童 | C 类 · 在世 | ✅ `su-tong.md`，仅原创分析 |
+| 王蒙 | C 类 · 在世 | ✅ `wang-meng.md`，仅原创分析 |
+| 梁晓声 | C 类 · 在世 | ✅ `liang-xiaosheng.md`，仅原创分析 |
+| 刘心武 | C 类 · 在世 | ✅ `liu-xinwu.md`，仅原创分析 |
 
 ## 茅盾文学奖 · 历届获奖者（扩展清单）
 

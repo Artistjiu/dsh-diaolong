@@ -89,7 +89,7 @@ After installation, six `diaolong-*` skills appear in the agent's skill catalog 
 
 ## Collection roadmap
 
-The first batch is **quality-first**: shipping dossiers are Lu Xun (Tier A), Lu Yao, Chen Zhongshi and Qian Zhongshu (Tier B), Mo Yan, A Lai, Wang Anyi and Zhang Wei (Tier C), plus Hemingway (quotations limited to pre-1928 public-domain works), John Williams and Chekhov (English branch, zero quotation). `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
+The first batch is **quality-first**: shipping dossiers are Lu Xun (Tier A), Lu Yao, Chen Zhongshi and Qian Zhongshu (Tier B), Mo Yan, A Lai, Wang Anyi, Zhang Wei, Jia Pingwa, Chi Zijian, Liu Zhenyun, Su Tong, Wang Meng, Liang Xiaosheng and Liu Xinwu (Tier C), plus Hemingway (quotations limited to pre-1928 public-domain works), John Williams, Chekhov, Flaubert, Faulkner and Woolf (English branch, zero quotation or pre-1928 public-domain short example). `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
 
 ## Roadmap
 
