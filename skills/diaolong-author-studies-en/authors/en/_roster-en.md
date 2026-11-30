@@ -30,6 +30,21 @@ Scope (user-decided): **Nobel Prize laureates and other influential writers worl
 | Thomas Mann | Tier B · d. 1955 · German originals protected in the EU until 2026; zero-quotation | ✅ `mann.md` |
 | Toni Morrison | Tier B · d. 2019 · zero-quotation | ✅ `morrison.md` |
 | Alice Munro | Tier B · d. 2024 · zero-quotation | ✅ `munro.md` |
+| Victor Hugo | Tier A · d. 1885 · French, public domain | ✅ `hugo.md` |
+| William Shakespeare | Tier A · d. 1616 · public domain | ✅ `shakespeare.md` |
+| Charles Dickens | Tier A · d. 1870 · public domain | ✅ `dickens.md` |
+| Rabindranath Tagore | Tier A · d. 1941 · English originals public domain; translations vary | ✅ `tagore.md` |
+| Mark Twain | Tier A · d. 1910 · public domain | ✅ `twain.md` |
+| O. Henry | Tier A · d. 1910 · public domain | ✅ `henry.md` |
+| Guy de Maupassant | Tier A · d. 1893 · French, via public-domain English translations | ✅ `maupassant.md` |
+| Johann Wolfgang von Goethe | Tier A · d. 1832 · German, via public-domain English translations | ✅ `goethe.md` |
+| Stefan Zweig | Tier A · d. 1942 · originals public domain (translations vary) · zero-quotation | ✅ `zweig.md` |
+| Alexander Pushkin | Tier A · d. 1837 | ✅ `pushkin.md` |
+| Samuel Beckett | Tier B · d. 1989 · zero-quotation | ✅ `beckett.md` |
+| Jane Austen | Tier A · d. 1817 | ✅ `austen.md` |
+| Miguel de Cervantes | Tier A · d. 1616 | ✅ `cervantes.md` |
+| Honoré de Balzac | Tier A · d. 1850 | ✅ `balzac.md` |
+| Edgar Allan Poe | Tier A · d. 1849 | ✅ `poe.md` |
 
 ## Nobel laureates & influential writers (expansion queue)
 
