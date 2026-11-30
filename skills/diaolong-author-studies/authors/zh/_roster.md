@@ -24,6 +24,13 @@
 | 王蒙 | C 类 · 在世 | ✅ `wang-meng.md`，仅原创分析 |
 | 梁晓声 | C 类 · 在世 | ✅ `liang-xiaosheng.md`，仅原创分析 |
 | 刘心武 | C 类 · 在世 | ✅ `liu-xinwu.md`，仅原创分析 |
+| 史铁生 | B 类 · 已故保护期内 | ✅ `shi-tiesheng.md`，仅原创分析 |
+| 萧红 | A 类 · 公有领域 | ✅ `xiao-hong.md` |
+| 余华 | C 类 · 在世 | ✅ `yu-hua.md`，仅原创分析 |
+| 沈从文 | B 类 · 已故保护期内 | ✅ `shen-congwen.md`，仅原创分析 |
+| 汪曾祺 | B 类 · 已故保护期内 | ✅ `wang-zengqi.md`，仅原创分析 |
+| 张爱玲 | B 类 · 已故保护期内 | ✅ `zhang-ailing.md`，仅原创分析 |
+| 张枣 | B 类 · 已故保护期内 | ✅ `zhang-zao.md`，仅原创分析 |
 
 ## 茅盾文学奖 · 历届获奖者（扩展清单）
 

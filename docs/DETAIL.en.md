@@ -105,7 +105,7 @@ Panel and tool **share the same analysis algorithm**: `client.js` is generated b
 
 ## Collection roadmap
 
-The first batch is **quality-first**: a dossier that thoroughly explains three to five techniques beats a list of a hundred names. Shipping dossiers now number 21 (15 Chinese, 6 English). Later batches follow the `_roster.md` list, prioritizing the remaining Mao Dun Prize editions and Nobel laureates writing in Chinese.
+The first batch is **quality-first**: a dossier that thoroughly explains three to five techniques beats a list of a hundred names. Shipping dossiers now number 28 (22 Chinese, 6 English). Later batches follow the `_roster.md` list, prioritizing the remaining Mao Dun Prize editions and Nobel laureates writing in Chinese.
 
 ## License & contribution
 
