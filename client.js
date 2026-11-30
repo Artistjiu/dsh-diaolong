@@ -725,6 +725,10 @@ function analyzeProse(text, options = {}) {
       autoPickSub: '让 AI 判断最合适的风格',
       autoPickTag: '不指定风格：先按文本性质、读者场景与情绪基调选型，再用所选主风格改写（最多一主一辅）。',
       autoPickBtn: '自动选型并改写',
+      fusionPick: '融会贯通',
+      fusionPickSub: '风格 × 技法 × 作家，古今中外不限',
+      fusionPickTag: '不指定任何工具：AI 从 27 风格、16 技法、49 位中外作家档案中自行选型（写中文也能用外国作家技法），输出方案并改写。',
+      fusionPickBtn: '融会贯通改写',
     };
     const en = {
       panel: 'Diaolong',
@@ -814,6 +818,10 @@ function analyzeProse(text, options = {}) {
       autoPickSub: 'Let AI pick the right style',
       autoPickTag: 'No style in mind: judge the text (nature, audience, mood), pick a primary style (optionally one auxiliary), then rewrite.',
       autoPickBtn: 'Auto-match & rewrite',
+      fusionPick: 'Fusion',
+      fusionPickSub: 'Style × technique × author, any language',
+      fusionPickTag: 'No tool in mind: the AI picks from 27 styles, 16 techniques and 49 Chinese & world author dossiers on its own (Chinese prose may use a Western writer\u2019s craft and vice versa), then rewrites with a plan line.',
+      fusionPickBtn: 'Fuse & rewrite',
     };
 
     // ===== 样式 =====
@@ -1078,12 +1086,12 @@ function analyzeProse(text, options = {}) {
       const [result, setResult] = useState(null);
       const [copied, setCopied] = useState('');
       const run = makeConvertRunner(ctx);
-      const convert = function (target) {
+      const convert = function (target, modeOverride) {
         if (!text.trim()) { setResult({ ok: false, error: t('convertEmpty') }); return; }
         if (!run) { setResult({ ok: false, error: t('remoteMissing') }); return; }
         setBusy(true);
         setResult(null);
-        run(mode, target, text).then(function (r) {
+        run(modeOverride || mode, target, text).then(function (r) {
           setBusy(false);
           setResult(r);
         }, function (e) {
@@ -1120,7 +1128,8 @@ function analyzeProse(text, options = {}) {
     function StylesTab({ t, ctx }) {
       const cv = useConverter(t, ctx, 'style');
       const [copied, setCopied] = useState('');
-      const autoPrompt = '你是文学风格选型师。请先判断下面文字最适合哪种风格：按文本性质（叙事/抒情/议论/娱乐/公务）、读者场景、情绪基调三步判断，从雕龙文风谱系 26 种风格中选一个主风格（最多再加一个气质互补的辅风格，拿不准就不要辅），再用主风格完成改写：特征挑 2–4 个落实、雷区避开、事实与情节不变、长度与原文相当（±15%）、原文写得好的句子不动、机器味是判断不是禁词表、原创表达。\n输出格式：第一行「〔选型〕主：X｜辅：Y（或无）」，第二行起只输出改写正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+      const autoPrompt = '你是文学风格选型师。请先判断下面文字最适合哪种风格：按文本性质（叙事/抒情/议论/娱乐/公务）、读者场景、情绪基调三步判断，从雕龙文风谱系 27 种风格中选一个主风格（最多再加一个气质互补的辅风格，拿不准就不要辅），再用主风格完成改写：特征挑 2–4 个落实、雷区避开、事实与情节不变、长度与原文相当（±15%）、原文写得好的句子不动、机器味是判断不是禁词表、原创表达。\n输出格式：第一行「〔选型〕主：X｜辅：Y（或无）」，第二行起只输出改写正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+      const fusionPrompt = '你是文学创作智囊。请融会贯通地改写下面这段文字。\n第一步 · 选型（三个维度各选一件）：① 风格：从雕龙文风谱系 27 种中按文本性质、读者场景、情绪基调选一个主风格（可加一个辅风格）；② 技法：从 16 种文笔技法（白描、通感、意象系统、冰山留白、叙事距离、意识流、节奏、反讽、比喻与隐喻系统、自由间接引语、视角与聚焦、对话与潜台词、细节聚焦、蒙太奇与场景并置、声音与音韵、排比与复沓）中选 1–2 个对症的；③ 对标作家：从雕龙 49 位中外名家档案中选 1 位气质最贴近的——古今中外皆可选，不受文本语言限制（写中文可用外国作家，反之亦然）。\n第二步 · 改写：风格管整体语感（句式、词汇、意象、口吻，风格要长出来不贴标签）；技法在最有问题的段落动刀；对标作家只借整体气质校准分寸。学手艺不学句子：不出现任何来自作家作品的原文。事实与情节不变；长度与原文相当（±15%）；原文写得好的句子不动；机器味是判断不是禁词表。\n输出格式：第一行「〔方案〕风格：X｜辅风格：Y｜技法：A、B｜对标作家：Z」，第二行起只输出改写正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
       return h('div', null,
         h(ConvertStrip, { t: t, cv: cv }),
         h('div', { className: 'dl-card dl-card-auto' },
@@ -1136,6 +1145,19 @@ function analyzeProse(text, options = {}) {
                 if (cv.hasRemote) { cv.convert('auto'); } else { copyText(autoPrompt, 'auto', setCopied); }
               },
             }, cv.hasRemote ? (cv.busy ? t('converting') : t('autoPickBtn')) : (copied === 'auto' ? t('copied') : t('autoPickBtn'))))),
+        h('div', { className: 'dl-card dl-card-auto' },
+          h('div', null,
+            h('span', { className: 'dl-style-name' }, t('fusionPick')),
+            h('span', { className: 'dl-style-sub' }, t('fusionPickSub'))),
+          h('div', { className: 'dl-style-tag' }, t('fusionPickTag')),
+          h('div', { className: 'dl-style-foot' },
+            h('span', null),
+            h('button', {
+              className: 'dl-btn-ghost', disabled: cv.busy,
+              onClick: function () {
+                if (cv.hasRemote) { cv.convert('fusion', 'fusion'); } else { copyText(fusionPrompt, 'fusion', setCopied); }
+              },
+            }, cv.hasRemote ? (cv.busy ? t('converting') : t('fusionPickBtn')) : (copied === 'fusion' ? t('copied') : t('fusionPickBtn'))))),
         h('div', { className: 'dl-styles' },
           STYLES.map(function (s) {
             const target = s.key || s.name;

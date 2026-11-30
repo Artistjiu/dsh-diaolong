@@ -22,11 +22,19 @@ import {
   GONGWEN_NAMES,
   AUTHORS,
   AUTO_TARGET,
+  readSkillSource,
   loadSkillSection,
   loadAuthorDossier,
   buildSystemPrompt,
   buildAutoSelectPrompt,
   parseAutoPick,
+  buildTechniqueDigest,
+  buildAuthorDigest,
+  buildFusionSelectPrompt,
+  parseFusionPick,
+  buildFusionRewritePrompt,
+  getAuthorPosition,
+  DISCIPLINE,
   convertText,
 } from './converter.js'
 import fs from 'node:fs'
@@ -89,7 +97,7 @@ class DiaolongService extends TypertRemoteService {
    */
   async convert(mode, target, text, lang, signal) {
     try {
-      const safeMode = ['style', 'technique', 'gongwen', 'author'].includes(mode) ? mode : 'style'
+      const safeMode = ['style', 'technique', 'gongwen', 'author', 'fusion'].includes(mode) ? mode : 'style'
       const targetText = typeof target === 'string' && target !== '' ? target : ''
       const userText = typeof text === 'string' ? text.trim() : ''
       if (targetText === '') return { ok: false, error: '未指定目标（风格/技法/文种）' }
@@ -121,6 +129,35 @@ class DiaolongService extends TypertRemoteService {
         logLine(`convert(auto → 主:${primary}${auxiliary ? ` 辅:${auxiliary}` : ''}) → ${result.ok ? `ok ${result.text.length} 字` : `失败: ${result.error}`}`)
         if (!result.ok) return result
         return { ok: true, text: `〔选型〕主：${primary}｜辅：${auxiliary ?? '无'}\n${result.text}` }
+      }
+      if (safeMode === 'fusion') {
+        const home = resolveDshHome()
+        const guide = loadSkillSection(home, 'style', AUTO_TARGET)
+        const techSource = readSkillSource(home, 'technique')
+        const techDigest = techSource ? buildTechniqueDigest(techSource) : ''
+        const authorDigest = buildAuthorDigest(home)
+        // 第一段：三维选型（风格定调 / 技法动刀 / 作家定气质，中外皆可选）
+        const pick = await convertText(this.ctx.llm, selection, buildFusionSelectPrompt(guide.body, techDigest, authorDigest), userText, signal)
+        if (!pick.ok) {
+          logLine(`convert(fusion/选型) 失败: ${pick.error}`)
+          return pick
+        }
+        const { primary, auxiliary, techs, author } = parseFusionPick(pick.text, userText)
+        // 第二段：用主风格档案 + 技法定义 + 对标作家定位完成改写
+        const primarySection = loadSkillSection(home, 'style', primary)
+        const techSections = techs.map((t) => loadSkillSection(home, 'technique', t))
+        let authorLine = ''
+        if (author) {
+          const dossier = loadAuthorDossier(home, author.label)
+          const pos = getAuthorPosition(dossier.body)
+          authorLine = author.label + '｜' + pos
+        }
+        const system = buildFusionRewritePrompt(primary, auxiliary, techSections, authorLine, primarySection.body)
+        const result = await convertText(this.ctx.llm, selection, system, userText, signal)
+        const plan = `〔方案〕风格：${primary}｜辅风格：${auxiliary ?? '无'}｜技法：${techs.join('、') || '无'}｜对标作家：${author ? author.label : '无'}`
+        logLine(`convert(fusion → ${plan.replace(/\n/g, ' ')}) → ${result.ok ? `ok ${result.text.length} 字` : `失败: ${result.error}`}`)
+        if (!result.ok) return result
+        return { ok: true, text: plan + '\n' + result.text }
       }
       const section = safeMode === 'author'
         ? loadAuthorDossier(resolveDshHome(), targetText)
@@ -305,9 +342,9 @@ const CONVERT_PARAMETERS = {
   properties: {
     mode: {
       type: 'string',
-      enum: ['style', 'technique', 'gongwen', 'author'],
+      enum: ['style', 'technique', 'gongwen', 'author', 'fusion'],
       description:
-        '选用的档案类别：style=热门文风（27 种），technique=文笔技法（16 种），gongwen=公文文种（11 种），author=名家技法档案（37 位作家，按作家技法改写文本）',
+        '选用的档案类别：style=热门文风（27 种），technique=文笔技法（16 种），gongwen=公文文种（11 种），author=名家技法档案（49 位中外作家，按作家技法改写文本），fusion=融会贯通（AI 自己判断文本适合的风格/技法/对标作家，古今中外不限语种，输出方案并改写）',
     },
     target: {
       type: 'string',
@@ -400,7 +437,7 @@ export function apply(ctx = {}) {
           defineTool({
             name: 'diaolong_convert',
             description:
-              '雕龙写作档案调用：按 mode 与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。mode：style=文风（27 种，用户没指定时 target 传 auto 先自动选型）、technique=文笔技法（16 种）、gongwen=公文文种（11 种）、author=名家技法档案（37 位中外作家，按该作家的技法改写文本）。用户要求“用某风格/某技法/某文种/某作家的技法改写”时选择本工具。改写某部小说片段时，先调用催更姬工具（cuigengji_project/cuigengji_memory/cuigengji_plan）加载人物卡、设定与伏笔，把相关约束并入改写要求，避免改写后人物声口与设定漂移。',
+              '雕龙写作档案调用：按 mode 与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。mode：style=文风（27 种，用户没指定时 target 传 auto 先自动选型）、technique=文笔技法（16 种）、gongwen=公文文种（11 种）、author=名家技法档案（49 位中外作家，按该作家的技法改写文本；跨语种可用——写中文也能用外国作家的技法）、fusion=融会贯通（用户没指定风格/技法/作家时首选：你从风格×技法×作家三个维度自行判断并给出方案，古今中外不限）。用户要求“用某风格/某技法/某文种/某作家的技法改写”时选择本工具。改写某部小说片段时，先调用催更姬工具（cuigengji_project/cuigengji_memory/cuigengji_plan）加载人物卡、设定与伏笔，把相关约束并入改写要求，避免改写后人物声口与设定漂移。',
             parameters: CONVERT_PARAMETERS,
             output: { schema: CONVERT_OUTPUT_SCHEMA, render: renderConvertGuide },
             async execute(args) {
@@ -411,8 +448,36 @@ export function apply(ctx = {}) {
                 const section =
                   mode === 'author'
                     ? loadAuthorDossier(resolveDshHome(), target)
-                    : loadSkillSection(resolveDshHome(), mode, target)
-                const system = buildSystemPrompt(mode, target, section.body)
+                    : mode === 'fusion'
+                      ? { title: '融会贯通', body: '' }
+                      : loadSkillSection(resolveDshHome(), mode, target)
+                const system =
+                  mode === 'fusion'
+                    ? [
+                        '你是文学创作智囊。任务：融会贯通地为用户文本选型并改写——风格定调、技法动刀、作家定气质，三者各司其职。',
+                        '',
+                        '【第一步 · 选型】从三个维度各选一件：① 风格：按下方选型指南与风格速览选主风格（可加一个辅风格）；② 技法：从技法速览选 1–2 个能解决文本具体问题的技法；③ 对标作家：从作家速览选 1 位气质最贴近的作家——古今中外皆可选，不受文本语言限制（写中文可以选外国作家，写外文也可以选中国作家；档案语言不是门槛）。',
+                        '【第二步 · 改写】风格管整体语感（句式、词汇、意象、口吻，风格要「长出来」不贴标签），技法在最有问题的段落动刀，对标作家只借整体气质校准分寸。学手艺不学句子：不出现任何来自作家作品的原文。',
+                        '【第三步 · 自检】通读改稿：如果去掉方案标签，这段文字本身成立吗？',
+                        '',
+                        '【总体原则】',
+                        '- 只输出正文与方案行，不解释选型理由。',
+                        '- 事实锁定：人物、事件、数字、专名、引语与逻辑关系与原文完全一致。',
+                        '- 改动最小化：原文里已经写好的句子不要动。',
+                        '- 机器味判断：AI 腔指的是没有信息的修饰、为排比而排比、故作深沉的感叹；判断依据是句子经不经得起读，不是词表。',
+                        '',
+                        '【输出】第一行写「〔方案〕风格：X｜辅风格：Y｜技法：A、B｜对标作家：Z」，第二行起直接输出改写后的正文，不使用 Markdown 标记。',
+                        '',
+                        '【选型依据】',
+                        loadSkillSection(resolveDshHome(), 'style', AUTO_TARGET).body,
+                        '',
+                        '【技法速览】',
+                        buildTechniqueDigest(readSkillSource(resolveDshHome(), 'technique') ?? ''),
+                        '',
+                        '【作家速览】',
+                        buildAuthorDigest(resolveDshHome()),
+                      ].join('\n')
+                    : buildSystemPrompt(mode, target, section.body)
                 const guide = [
                   system,
                   '',

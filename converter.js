@@ -138,6 +138,7 @@ export const AUTHORS = [
 const SKILL_FILES = {
   style: 'diaolong-style-profiles',
   technique: 'diaolong-style-atlas',
+  fusion: '【输出】第一行写「〔方案〕风格：X｜辅风格：Y｜技法：A、B｜对标作家：Z」，第二行起直接输出改写后的正文；不解释方案理由，不使用 Markdown 标记。',
   gongwen: 'diaolong-gongwen',
 }
 
@@ -270,7 +271,7 @@ export function loadSkillSection(skillsHome, mode, target) {
   return section
 }
 
-/** 读整份作者档案文件；按中文名或英文原名匹配（37 位）。找不到抛错。 */
+/** 读整份作者档案文件；按中文名或英文原名匹配（49 位，中外皆可跨语种使用）。找不到抛错。 */
 export function loadAuthorDossier(skillsHome, target) {
   const hit = AUTHORS.find((a) => a.label === target || a.en === target)
   if (!hit) {
@@ -293,7 +294,7 @@ export function loadAuthorDossier(skillsHome, target) {
  *   3. 目标档案原文（从 SKILL.md 提取的画像/特征/雷区或技法定义或文种结构）；
  *   4. 输出规则：style/technique 只出正文，gongwen 附〔待补信息〕清单。
  */
-const DISCIPLINE = [
+export const DISCIPLINE = [
   '【总体原则 · 你不是清单执行器，是懂行的写作者】',
   '- 只输出改写后的正文，不解释、不点评、不使用任何 Markdown 标记。',
   '- 事实锁定（硬性）：人物、事件、数字、数据、专名、引语与逻辑关系必须与原文完全一致；允许在不改变事实的前提下重组语序、调整细节的呈现方式。',
@@ -393,6 +394,7 @@ const AUTHOR_DIRECTIVE = (target) =>
     '【第四步 · 自检】',
     '7. 对照档案的失败模式逐条检查：这位作者最容易被学歪的地方，正是你该防的地方。',
     '8. 通读一遍改稿，问自己：如果不知道用了谁，这段文字本身成立吗？成立，才算学会。',
+    '9. 跨语种使用（硬性开放）：档案语言与用户文本语言不同时（如英文档案改写中文文本），技法的原理照常成立——把「要义」迁移到目标语言自己的文学传统里，示例只作原理示范，不翻译套用；气质可以移植，语汇必须落在目标语言的地气上。',
     '',
     '【自由度声明】',
     '- 选哪两个技法、用多重，由你判断；档案是工具箱不是作业本。',
@@ -449,6 +451,144 @@ export function parseAutoPick(text, fallbackText) {
   return { primary, auxiliary: auxiliary === '无' || auxiliary === '' ? null : auxiliary }
 }
 
+/** 16 技法一行速览：名称 + 定义首句（供融会贯通选型用）。 */
+export function buildTechniqueDigest(source) {
+  const lines = source.split(/\r?\n/)
+  const out = []
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^##\s+(\d+)\.\s*(.+)$/)
+    if (!m) continue
+    // 定义首句 = 该标题后的第一个非空、非「## 」行
+    let def = ''
+    for (let j = i + 1; j < lines.length && !/^##\s/.test(lines[j]); j++) {
+      const t = lines[j].trim()
+      if (t === '' || t.startsWith('-') || t.startsWith('**')) continue
+      def = t
+      break
+    }
+    if (def.length > 90) def = def.slice(0, 90) + '…'
+    out.push(m[1] + '. ' + m[2].trim() + '｜' + def)
+  }
+  return out.join('\n')
+}
+
+/** 从档案正文提取「一句话定位 / One-line positioning」行；没有则返回空串。 */
+export function getAuthorPosition(body) {
+  const lines = (body ?? '').split(/\r?\n/)
+  for (let i = 0; i < lines.length; i++) {
+    if (/^##\s+(一句话定位|One-line positioning)\s*$/.test(lines[i].trim())) {
+      for (let j = i + 1; j < lines.length; j++) {
+        const t = lines[j].trim()
+        if (t === '') continue
+        if (/^##\s/.test(t) || t.startsWith('|')) break
+        return t
+      }
+      break
+    }
+  }
+  return ''
+}
+
+/** 49 位作家速览：姓名（中外文）+ 一句话定位（供融会贯通选型用）。 */
+export function buildAuthorDigest(skillsHome) {
+  const out = []
+  for (const a of AUTHORS) {
+    const file = path.join(skillsHome, 'skills', DOSSIER_DIRS[a.lang], a.slug + '.md')
+    let srcText = null
+    try { srcText = fs.readFileSync(file, 'utf8') } catch { /* 档案缺失跳过 */ }
+    if (srcText === null) continue
+    out.push(a.label + '（' + a.en + '）' + (a.lang === 'en' ? '· 世界文学' : '· 中文名家') + '｜' + (getAuthorPosition(srcText) || '（定位句缺失）'))
+  }
+  return out.join('\n')
+}
+
+/**
+ * 融会贯通 · 第一段：让模型从 27 风格 × 16 技法 × 49 作家（中外皆可）中
+ * 选出一套对症方案，只做选型不改写。
+ */
+export function buildFusionSelectPrompt(guideBody, techDigest, authorDigest) {
+  return [
+    '你是文学创作智囊。只做选型，不改写。',
+    '',
+    '任务：为用户的文本从三个维度各选一件工具，组成一套对症方案——',
+    '① 风格（定调）：按「选型指南」判断三步与场景速查表，从【风格速览】中选主风格（可加一个辅风格）；',
+    '② 技法（动刀）：从【技法速览】中选 1–2 个能解决文本具体问题的技法；',
+    '③ 对标作家（定气质）：从【作家速览】中选 1 位气质最贴近目标的作家——古今中外皆可选，不受文本语言限制（写中文可以选外国作家，写外文也可以选中国作家；档案语言不是门槛）。',
+    '拿不准就宁缺毋滥：技法可以只选 1 个，对标作家可为「无」。',
+    '',
+    '【选型指南与风格速览】',
+    guideBody,
+    '',
+    '【技法速览】',
+    techDigest,
+    '',
+    '【作家速览】',
+    authorDigest,
+    '',
+    '【输出】只输出一行：「〔方案〕风格：X｜辅风格：Y｜技法：A、B｜对标作家：Z」——X/Y 必须是风格速览中的名称（辅风格可为「无」），A/B 必须是技法速览中的技法名，Z 必须是作家速览中的姓名或「无」；不要输出任何其他内容。',
+  ].join('\n')
+}
+
+/** 解析融会贯通选型结论；各项失败时按名单回退，风格兜底「现实主义白描」。 */
+export function parseFusionPick(text, fallbackText) {
+  const t = (text ?? '').trim()
+  const fb = (fallbackText ?? '').trim()
+  const m = t.match(/风格[：:]\s*([^｜|\n]+)(?:[｜|]\s*辅风格[：:]\s*([^｜|\n]+))?[｜|]\s*技法[：:]\s*([^｜|\n]+)(?:[｜|]\s*对标作家[：:]\s*([^\n）)]+))?/)
+  const findStyle = (s) => STYLE_NAMES.find((n) => s.includes(n))
+  let primary = m ? (findStyle(m[1]) ?? '') : ''
+  if (!primary) primary = findStyle(t) ?? findStyle(fb) ?? '现实主义白描'
+  let auxiliary = m && m[2] && m[2].trim() !== '无' ? (findStyle(m[2]) ?? '') : ''
+  if (!auxiliary || auxiliary === primary) auxiliary = ''
+  const techPart = m ? m[3] : ''
+  const techs = []
+  for (const name of TECHNIQUE_NAMES) {
+    if (techPart.includes(name)) techs.push(name)
+  }
+  const authorPart = m && m[4] ? m[4].trim() : ''
+  let author = authorPart !== '' && authorPart !== '无' ? AUTHORS.find((a) => a.label === authorPart || a.en === authorPart) : null
+  if (!author) {
+    const hitLabel = AUTHORS.find((a) => t.includes(a.label) || fb.includes(a.label))
+    author = hitLabel ?? null
+  }
+  return { primary, auxiliary: auxiliary || null, techs: techs.slice(0, 2), author }
+}
+
+/** 融会贯通 · 第二段：用主风格档案 + 技法定义 + 对标作家定位完成改写。 */
+export function buildFusionRewritePrompt(primary, auxiliary, techSections, authorLine, mainStyleSection) {
+  const aux = auxiliary ? '辅风格「' + auxiliary + '」只借一层意象或语气，不接管结构。' : '不设辅风格。'
+  const tech = techSections.length
+    ? '【技法档案】\n' + techSections.map((s, i) => '【技法' + (i + 1) + ' · ' + s.title + '】\n' + s.body).join('\n\n')
+    : '（未选中具体技法：以风格特征为准，必要时从 16 技法中自由选用。）'
+  const auth = authorLine
+    ? '【对标作家 · 气质定位】\n' + authorLine + '——只借其整体气质与判断方式；学手艺不学句子，不出现任何来自该作家作品的原文。'
+    : '（未指定对标作家：以风格与技法为准。）'
+  return [
+    '你是资深文学编辑。任务：按下方方案改写用户文本——风格定调、技法动刀、作家定气质，三者各司其职，融为一篇。',
+    '',
+    '【方案】主风格：' + primary + '｜' + aux,
+    '',
+    '【第一步 · 通读原文】锁定场景与情绪基调、信息要点、人称视角，以及已经写得好、不该动的句子。',
+    '【第二步 · 分工落实】',
+    '- 风格管整体：句式长短、词汇冷暖、意象类型、叙述口吻按主风格特征来；风格要「长出来」，不要贴标签。',
+    '- 技法管局部：在最有问题的段落上动刀，按技法定义与判别特征落实，别处不炫技。',
+    '- 作家管气质：借对标作家的整体气质校准分寸（克制还是奔放、冷峻还是温热），不模仿其原句。',
+    '- 三者冲突时，以「读者读完的感受」为准取舍。',
+    '',
+    tech,
+    '',
+    auth,
+    '',
+    '【第三步 · 自查】对照主风格雷区与技法失败模式检查；通读改稿，问自己：如果去掉方案标签，这段文字本身成立吗？',
+    '',
+    DISCIPLINE,
+    '',
+    '【主风格档案】',
+    mainStyleSection,
+    '',
+    OUTPUT_RULE.style,
+  ].join('\n')
+}
+
 const OUTPUT_RULE = {
   style: '【输出】直接输出改写后的正文，不要另拟标题。',
   technique: '【输出】直接输出改写后的正文，不要另拟标题。',
@@ -467,6 +607,9 @@ export function buildSystemPrompt(mode, target, sectionBody) {
       '【选型依据】',
       sectionBody,
     ].join('\n')
+  }
+  if (mode === 'fusion') {
+    return sectionBody
   }
   if (mode === 'author') {
     return [

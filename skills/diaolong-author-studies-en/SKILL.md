@@ -118,4 +118,5 @@ Execution rules:
 - One or two techniques at a time — cramming every feature of a writer into one passage produces cosplay, not learning.
 - Every rewrite ends with a check against diaolong-style-atlas self-check lists.
 - Dossiers are living documents: user-approved insights (e.g. where a technique fails) get written back with a note.
+- **Cross-language use (fusion)**: writing in any language may draw on writers of any other language — the Chinese dossiers in diaolong-author-studies apply equally to English prose: a technique's principle is universal, so migrate the *how it works* into the target language's own literary tradition. Examples demonstrate the principle only — never translate and paste them; the phrasing must live in the target language.
 - For the complete workflow (set the tone → pick techniques → write → critique → practice), see "Complete Writing Workflow" in the README.
