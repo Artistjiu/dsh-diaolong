@@ -106,6 +106,12 @@ export const AUTHORS = [
   { slug: 'liang-xiaosheng', label: '梁晓声', en: 'Liang Xiaosheng', lang: 'zh' },
   { slug: 'liu-xinwu', label: '刘心武', en: 'Liu Xinwu', lang: 'zh' },
   { slug: 'yu-hua', label: '余华', en: 'Yu Hua', lang: 'zh' },
+  { slug: 'ge-fei', label: '格非', en: 'Ge Fei', lang: 'zh' },
+  { slug: 'li-er', label: '李洱', en: 'Li Er', lang: 'zh' },
+  { slug: 'xu-zechen', label: '徐则臣', en: 'Xu Zechen', lang: 'zh' },
+  { slug: 'jin-yucheng', label: '金宇澄', en: 'Jin Yucheng', lang: 'zh' },
+  { slug: 'liu-liangcheng', label: '刘亮程', en: 'Liu Liangcheng', lang: 'zh' },
+  { slug: 'bi-fei-yu', label: '毕飞宇', en: 'Bi Feiyu', lang: 'zh' },
   { slug: 'hemingway', label: '海明威', en: 'Hemingway', lang: 'en' },
   { slug: 'williams', label: '约翰·威廉斯', en: 'John Williams', lang: 'en' },
   { slug: 'chekhov', label: '契诃夫', en: 'Chekhov', lang: 'en' },
@@ -121,6 +127,12 @@ export const AUTHORS = [
   { slug: 'higashino', label: '东野圭吾', en: 'Higashino', lang: 'en' },
   { slug: 'kawabata', label: '川端康成', en: 'Kawabata', lang: 'en' },
   { slug: 'calvino', label: '卡尔维诺', en: 'Calvino', lang: 'en' },
+  { slug: 'tolstoy', label: '托尔斯泰', en: 'Tolstoy', lang: 'en' },
+  { slug: 'dostoevsky', label: '陀思妥耶夫斯基', en: 'Dostoevsky', lang: 'en' },
+  { slug: 'proust', label: '普鲁斯特', en: 'Proust', lang: 'en' },
+  { slug: 'mann', label: '托马斯·曼', en: 'Thomas Mann', lang: 'en' },
+  { slug: 'morrison', label: '托妮·莫里森', en: 'Toni Morrison', lang: 'en' },
+  { slug: 'munro', label: '爱丽丝·门罗', en: 'Alice Munro', lang: 'en' },
 ]
 
 const SKILL_FILES = {

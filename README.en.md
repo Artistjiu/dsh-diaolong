@@ -37,7 +37,7 @@ A "Diaolong" panel appears in the Web GUI sidebar, sharing the exact same analys
 - **Prose checkup**: paste text → instant report (stat cards, density bars, AI-flavor hits, P1/P2 issue list); copy the report or take it into a chat for rewriting.
 - **Style profiles**: 27 style cards plus an **Auto-match card** (no style in mind — the AI judges nature / audience / mood, picks the best style, then rewrites); type text once, then click a card for an instant in-panel rewrite.
 - **Technique atlas**: 16 technique quick-reference cards, same one-click rewriting.
-- **Author dossiers**: 37 author cards (22 Chinese masters + 15 world literature), one click to rewrite with that author's techniques.
+- **Author dossiers**: 49 author cards (28 Chinese masters + 21 world literature), one click to rewrite with that author's techniques.
 - **Officialese**: 11 document-type cards with one-click conversion + a truth-red-lines notice.
 - One-click rewriting goes through the host remote service `diaolong.convert` (the same dossiers and algorithm as the `diaolong_convert` tool); on older hosts without that service the UI falls back to copying a prompt.
 - In-chat `diaolong_lint` tool calls render as a rich report card.
@@ -90,7 +90,7 @@ After installation, six `diaolong-*` skills appear in the agent's skill catalog 
 
 ## Collection roadmap
 
-The first batch is **quality-first**: shipping dossiers are Lu Xun and Xiao Hong (Tier A), Lu Yao, Chen Zhongshi, Qian Zhongshu, Shi Tiesheng, Shen Congwen, Wang Zengqi, Zhang Ailing and Zhang Zao (Tier B), Mo Yan, A Lai, Wang Anyi, Zhang Wei, Jia Pingwa, Chi Zijian, Liu Zhenyun, Su Tong, Wang Meng, Liang Xiaosheng, Liu Xinwu and Yu Hua (Tier C), plus Hemingway (quotations limited to pre-1928 public-domain works), John Williams, Chekhov, Flaubert, Faulkner, Woolf, García Márquez, Asturias, Borges, Kafka, Camus, Murakami, Higashino, Kawabata and Calvino (world-literature branch, dossiers in English, zero quotation or pre-1928 public-domain short example) — 37 dossiers in all. A five-category booklist index `authors/zh/_booklist.md` maps 40+ handpicked books to their learnable points for self-study. `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
+The first batch is **quality-first**: shipping dossiers are Lu Xun and Xiao Hong (Tier A), Lu Yao, Chen Zhongshi, Qian Zhongshu, Shi Tiesheng, Shen Congwen, Wang Zengqi, Zhang Ailing and Zhang Zao (Tier B), Mo Yan, A Lai, Wang Anyi, Zhang Wei, Jia Pingwa, Chi Zijian, Liu Zhenyun, Su Tong, Wang Meng, Liang Xiaosheng, Liu Xinwu, Yu Hua, Ge Fei, Li Er, Xu Zechen, Jin Yucheng, Liu Liangcheng and Bi Feiyu (Tier C), plus Hemingway (quotations limited to pre-1928 public-domain works), John Williams, Chekhov, Flaubert, Faulkner, Woolf, García Márquez, Asturias, Borges, Kafka, Camus, Murakami, Higashino, Kawabata, Calvino, Tolstoy, Dostoevsky, Proust, Thomas Mann, Toni Morrison and Alice Munro (world-literature branch, dossiers in English, zero quotation or pre-1928 public-domain short example) — 49 dossiers in all. A five-category booklist index `authors/zh/_booklist.md` maps 40+ handpicked books to their learnable points for self-study. `authors/zh/_roster.md` lists every Mao Dun Literature Prize winner (editions 1–11) with their winning works as the expansion queue; later batches add other awards and influential writers.
 
 ## Roadmap
 

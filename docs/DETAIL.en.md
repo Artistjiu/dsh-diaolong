@@ -80,7 +80,7 @@ After installation a "Diaolong" panel appears in the Web GUI sidebar, with five 
 
 - **Prose checkup**: paste text (20k chars max; zh/en/auto), one click → a report with stat cards, density bars (yellow/red above thresholds), AI-flavor chips, and a P1/P2 issue list; copy the Markdown report or copy a "rewrite prompt" to bring into a chat and have the AI rewrite accordingly.
 - **Style profiles / Technique atlas**: type text once at the top, then click any style card (27) or technique card (16) for an instant in-panel rewrite; the Style profiles tab also has an **Auto-match card** at the top — with no style in mind, the AI first picks the best-fitting style, then rewrites; on older hosts without the remote service the UI falls back to copying a rewrite prompt.
-- **Author dossiers**: 37 author cards (22 Chinese masters / 15 world literature), each with a one-line position and signature techniques; type text, click a card, and the panel rewrites with that author's techniques (dossiers dissect learnable craft only, never reproducing protected expression).
+- **Author dossiers**: 49 author cards (28 Chinese masters / 21 world literature), each with a one-line position and signature techniques; type text, click a card, and the panel rewrites with that author's techniques (dossiers dissect learnable craft only, never reproducing protected expression).
 - **Officialese**: 11 document-type cards (notice / request / report / reply / letter / minutes / circular / decision / speech / work summary / brief report, each with a one-line use case) + one-click conversion + a truth-red-lines notice.
 
 In-chat `diaolong_lint` tool calls render as a rich report card (issue summary + copy report).
@@ -106,7 +106,7 @@ Panel and tool **share the same analysis algorithm**: `client.js` is generated b
 
 ## Collection roadmap
 
-The first batch is **quality-first**: a dossier that thoroughly explains three to five techniques beats a list of a hundred names. Shipping dossiers now number 28 (22 Chinese, 6 English). Later batches follow the `_roster.md` list, prioritizing the remaining Mao Dun Prize editions and Nobel laureates writing in Chinese.
+The first batch is **quality-first**: a dossier that thoroughly explains three to five techniques beats a list of a hundred names. Shipping dossiers now number 49 (28 Chinese, 21 English). Later batches follow the `_roster.md` list, prioritizing the remaining Mao Dun Prize editions and Nobel laureates writing in Chinese.
 
 ## License & contribution
 

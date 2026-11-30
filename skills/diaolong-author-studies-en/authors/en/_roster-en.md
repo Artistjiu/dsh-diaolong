@@ -24,21 +24,21 @@ Scope (user-decided): **Nobel Prize laureates and other influential writers worl
 | Keigo Higashino | Tier C · living · zero-quotation | ✅ `higashino.md` |
 | Yasunari Kawabata | Tier B · d. 1972 · zero-quotation | ✅ `kawabata.md` |
 | Italo Calvino | Tier B · d. 1985 · zero-quotation | ✅ `calvino.md` |
+| Leo Tolstoy | Tier A · d. 1910 · Russian originals public domain; zero-quotation via translation | ✅ `tolstoy.md` |
+| Fyodor Dostoevsky | Tier A · d. 1881 · Russian originals public domain; zero-quotation via translation | ✅ `dostoevsky.md` |
+| Marcel Proust | Tier A · d. 1922 · French originals public domain; zero-quotation via translation | ✅ `proust.md` |
+| Thomas Mann | Tier B · d. 1955 · German originals protected in the EU until 2026; zero-quotation | ✅ `mann.md` |
+| Toni Morrison | Tier B · d. 2019 · zero-quotation | ✅ `morrison.md` |
+| Alice Munro | Tier B · d. 2024 · zero-quotation | ✅ `munro.md` |
 
 ## Nobel laureates & influential writers (expansion queue)
 
 | Author | Tier note |
 |--------|-----------|
 | James Joyce | B (d. 1941) |
-| Toni Morrison | B (d. 2019) |
 | Flannery O'Connor | B (d. 1964) |
 | Raymond Carver | B (d. 1988) |
-| Alice Munro | B (d. 2024) |
 | Kazuo Ishiguro | C (living) |
-| Leo Tolstoy | A (d. 1910; Russian originals public domain, translations vary) |
-| Fyodor Dostoevsky | A (d. 1881; Russian originals public domain, translations vary) |
-| Marcel Proust | A (d. 1922; French originals public domain, translations vary) |
-| Thomas Mann | A (d. 1955; German originals still protected in EU until 2026, treat as B/zero-quotation) |
 
 ## New dossier workflow
 
