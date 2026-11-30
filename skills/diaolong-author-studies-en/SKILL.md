@@ -1,17 +1,17 @@
 ---
 name: diaolong-author-studies-en
-description: English author technique dossiers — look up technique files for Nobel laureates and influential English-language writers (stored in authors/en/), run imitation exercises, or rewrite a passage using one writer's specific technique. Dossiers dissect learnable craft only and never reproduce protected expression.
+description: World literature technique dossiers (written in English) — look up technique files for Nobel laureates and influential writers worldwide (stored in authors/en/), run imitation exercises, or rewrite a passage using one writer's specific technique. Dossiers dissect learnable craft only and never reproduce protected expression.
 ---
 
-# Diaolong · English Author Technique Dossiers
+# Diaolong · World Literature Technique Dossiers (English)
 
-Translate "write like X" into "use two of X's techniques." Dossiers contain only **learnable craft** (how to think, how to write, why it works) — never protected textual expression.
+Translate "write like X" into "use two of X's techniques." Dossiers contain only **learnable craft** (how to think, how to write, why it works) — never protected textual expression. Non-English authors are covered through their craft as visible in translation; quotations default to zero because translation copyrights vary.
 
 ## Where the dossiers live
 
 Files live under `authors/en/` in this skill directory:
 
-- `_roster-en.md` — the master list (Nobel laureates and influential English-language writers; expansion queue)
+- `_roster-en.md` — the master list (Nobel laureates and influential writers worldwide; expansion queue)
 - `_template-en.md` — the standard template with filling instructions
 - `<author-slug>.md` — individual dossiers (e.g. `hemingway.md`)
 

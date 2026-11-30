@@ -39,7 +39,7 @@ Technique dossiers for **Mao Dun Literature Prize, Nobel Prize laureates, and ot
 
 ### 4. diaolong-author-studies-en · Author Technique Dossiers (English)
 
-The English branch, under the same tier discipline. First-batch dossiers: Hemingway (quotations limited to pre-1928 public-domain works only), John Williams and Chekhov (both zero-quotation).
+The world-literature branch (dossiers written in English), under the same tier discipline: non-English authors enter via translation, so quotations default to zero. Current dossiers: Hemingway (quotations limited to pre-1928 public-domain works only), John Williams, Chekhov, Flaubert, Faulkner, Woolf, García Márquez, Asturias, Borges, Kafka, Camus, Murakami, Higashino, Kawabata and Calvino (all the rest zero-quotation).
 
 ### 5. diaolong-critique · Literary Critique
 
