@@ -20,8 +20,10 @@ import {
   STYLE_NAMES,
   TECHNIQUE_NAMES,
   GONGWEN_NAMES,
+  AUTHORS,
   AUTO_TARGET,
   loadSkillSection,
+  loadAuthorDossier,
   buildSystemPrompt,
   buildAutoSelectPrompt,
   parseAutoPick,
@@ -87,7 +89,7 @@ class DiaolongService extends TypertRemoteService {
    */
   async convert(mode, target, text, lang, signal) {
     try {
-      const safeMode = mode === 'style' || mode === 'technique' || mode === 'gongwen' ? mode : 'style'
+      const safeMode = ['style', 'technique', 'gongwen', 'author'].includes(mode) ? mode : 'style'
       const targetText = typeof target === 'string' && target !== '' ? target : ''
       const userText = typeof text === 'string' ? text.trim() : ''
       if (targetText === '') return { ok: false, error: '未指定目标（风格/技法/文种）' }
@@ -120,7 +122,9 @@ class DiaolongService extends TypertRemoteService {
         if (!result.ok) return result
         return { ok: true, text: `〔选型〕主：${primary}｜辅：${auxiliary ?? '无'}\n${result.text}` }
       }
-      const section = loadSkillSection(resolveDshHome(), safeMode, targetText)
+      const section = safeMode === 'author'
+        ? loadAuthorDossier(resolveDshHome(), targetText)
+        : loadSkillSection(resolveDshHome(), safeMode, targetText)
       const system = buildSystemPrompt(safeMode, targetText, section.body)
       const result = await convertText(this.ctx.llm, selection, system, userText, signal)
       logLine(`convert(${safeMode}/${targetText}/${lang ?? '-'}) → ${result.ok ? `ok ${result.text.length} 字` : `失败: ${result.error}`}`)
@@ -301,13 +305,13 @@ const CONVERT_PARAMETERS = {
   properties: {
     mode: {
       type: 'string',
-      enum: ['style', 'technique', 'gongwen'],
+      enum: ['style', 'technique', 'gongwen', 'author'],
       description:
-        '选用的档案类别：style=热门文风（26 种），technique=文笔技法（16 种），gongwen=公文文种（11 种）',
+        '选用的档案类别：style=热门文风（27 种），technique=文笔技法（16 种），gongwen=公文文种（11 种），author=名家技法档案（37 位作家，按作家技法改写文本）',
     },
     target: {
       type: 'string',
-      description: `档案名称。style 可选：${STYLE_NAMES.join('、')}，或 auto（按文本自动选型：先判断最适合的风格再改写，适合用户没有指定风格时）；technique 可选：${TECHNIQUE_NAMES.join('、')}；gongwen 可选：${GONGWEN_NAMES.join('、')}`,
+      description: `档案名称。style 可选：${STYLE_NAMES.join('、')}，或 auto（按文本自动选型：先判断最适合的风格再改写，适合用户没有指定风格时）；technique 可选：${TECHNIQUE_NAMES.join('、')}；gongwen 可选：${GONGWEN_NAMES.join('、')}；author 可选：${AUTHORS.map((a) => a.label).join('、')}（共 ${AUTHORS.length} 位，中文名或英文原名均可）`,
     },
     text: {
       type: 'string',
@@ -396,7 +400,7 @@ export function apply(ctx = {}) {
           defineTool({
             name: 'diaolong_convert',
             description:
-              '雕龙风格/技法/公文档案调用：按 mode（style 文风/technique 技法/gongwen 公文）与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。用户要求“用某风格/某技法/某文种改写”时选择本工具；用户没指定风格时，style 模式 target 传 auto 可先自动选型再改写。改写某部小说片段时，先调用催更姬工具（cuigengji_project/cuigengji_memory/cuigengji_plan）加载人物卡、设定与伏笔，把相关约束并入改写要求，避免改写后人物声口与设定漂移。',
+              '雕龙写作档案调用：按 mode 与 target 取回对应写作档案和改写指令，你（AI）据此完成改写。mode：style=文风（27 种，用户没指定时 target 传 auto 先自动选型）、technique=文笔技法（16 种）、gongwen=公文文种（11 种）、author=名家技法档案（37 位中外作家，按该作家的技法改写文本）。用户要求“用某风格/某技法/某文种/某作家的技法改写”时选择本工具。改写某部小说片段时，先调用催更姬工具（cuigengji_project/cuigengji_memory/cuigengji_plan）加载人物卡、设定与伏笔，把相关约束并入改写要求，避免改写后人物声口与设定漂移。',
             parameters: CONVERT_PARAMETERS,
             output: { schema: CONVERT_OUTPUT_SCHEMA, render: renderConvertGuide },
             async execute(args) {
@@ -404,7 +408,10 @@ export function apply(ctx = {}) {
               const target = args?.target ?? ''
               const text = typeof args?.text === 'string' ? args.text.trim() : ''
               try {
-                const section = loadSkillSection(resolveDshHome(), mode, target)
+                const section =
+                  mode === 'author'
+                    ? loadAuthorDossier(resolveDshHome(), target)
+                    : loadSkillSection(resolveDshHome(), mode, target)
                 const system = buildSystemPrompt(mode, target, section.body)
                 const guide = [
                   system,

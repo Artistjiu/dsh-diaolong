@@ -585,13 +585,58 @@ function analyzeProse(text, options = {}) {
     ];
 
     // ===== 语言包 =====
+    // 37 份名家技法档案卡（与 converter.js 的 AUTHORS 同步；label 是 convert 的 target）
+    const AUTHORS = [
+      { label: '鲁迅', en: 'Lu Xun', lang: 'zh', pos: '白描传神第一人：用最少的话，写最重的事。', techs: ['白描传神', '反讽的落差结构', '意象的重复与变形', '炼字：动词的选择'] },
+      { label: '萧红', en: 'Xiao Hong', lang: 'zh', pos: '北中国大地的女儿：用孩子的眼睛，写下大人不敢看的残酷与荒凉。', techs: ['童年视角的散文化叙事', '众生相的并置铺排', '北地风物与残酷并置', '越轨的女性书写'] },
+      { label: '路遥', en: 'Lu Yao', lang: 'zh', pos: '黄土地的苦难尊严书写者：让受苦成为人物站直的姿态。', techs: ['苦难兑换成劳动', '时代进程写进一张指标', '夹缝人的两套坐标', '黄土地意象的朴素互文'] },
+      { label: '陈忠实', en: 'Chen Zhongshi', lang: 'zh', pos: '关中大地的民族秘史书写者：以一家一族写尽一方水土。', techs: ['家族编年承载民族史', '方言与物产织出地域质感', '传说意象立价值标尺', '地方志式的沉稳史笔'] },
+      { label: '钱钟书', en: 'Qian Zhongshu', lang: 'zh', pos: '学院小说传统的源头：用学者的冷峭把人情世故写成一串漂亮的比喻。', techs: ['冷峭讽刺：不带火气的讥诮', '博喻与通感：把抽象写成可触摸', '知识分子腔的还原：语言即身份', '对话机锋：人人话里有话'] },
+      { label: '史铁生', en: 'Shi Tiesheng', lang: 'zh', pos: '轮椅上的哲思者：把苦难写成风景，把风景写成命运。', techs: ['风景作为心象：地坛的四季是心境的投影', '哲思与叙事的交替节奏', '配角的白描：以母亲为例', '轮椅视角的静观'] },
+      { label: '沈从文', en: 'Shen Congwen', lang: 'zh', pos: '湘西的歌者：用最温柔的笔，写最深最静的悲剧。', techs: ['抒情风景与人事互映', '克制的悲剧：不渲染，只呈现', '湘西方言与民歌入文', '叙事者的温柔距离'] },
+      { label: '汪曾祺', en: 'Wang Zengqi', lang: 'zh', pos: '京派最后一位大家：把日子写回日子本身，烟火气里藏着一股温润的文气。', techs: ['烟火细节：把日子写具体', '口语雅化：短句与方言入文', '散文化结构：情节淡化的从容', '日常仪式感：一顿饭的郑重'] },
+      { label: '张爱玲', en: 'Zhang Ailing', lang: 'zh', pos: '都市经验的冷眼书写者：用月亮、镜子与电车声，把人情的底子照成一片苍凉。', techs: ['都市意象系统：让物件说话', '心理白描：用动作写心思', '反高潮：该炸的地方轻轻放下', '冷峭比喻与反讽：漂亮的话说残酷的事'] },
+      { label: '张枣', en: 'Zhang Zao', lang: 'zh', pos: '现代汉语诗性标杆：让古典意象在当代汉语里重新醒来，诗可朗读，也可回味。', techs: ['陌生化搭配：让词语重新相遇', '古典意象转生：镜、鹤、梅的当代用法', '音韵经营：让诗句可朗读', '抒情克制：话说一半的留白'] },
+      { label: '莫言', en: 'Mo Yan', lang: 'zh', pos: '感觉的爆炸者：把不可见的世界写成可以摸、可以闻、可以尝的。', techs: ['感觉轰炸与通感扩张', '魔幻现实与民间叙事的缝合', '肉体化的苦难书写', '多声部叙事与视角轮转'] },
+      { label: '阿来', en: 'A Lai', lang: 'zh', pos: '以傻子之眼写历史尘埃：用最干净的眼睛看最复杂的权力。', techs: ['傻子视角的陌生化', '诗性意象链', '神性长在日常里', '权力的缓慢漏风'] },
+      { label: '王安忆', en: 'Wang Anyi', lang: 'zh', pos: '把城市写进一粥一饭：日常细节里藏着整座城的命运。', techs: ['日常细节的生活流', '城市与女性命运的互文', '弄堂讲闲话的叙事腔', '时间的慢镜头与空间的器物史'] },
+      { label: '张炜', en: 'Zhang Wei', lang: 'zh', pos: '大地上的长卷叙述者：用田野般的耐心铺陈苦难与诗性。', techs: ['长卷式叙述的呼吸感', '土地意象系统：高原、海与林子', '克制的抒情：让风物承载苦难', '精神坚守主题的复调表达'] },
+      { label: '贾平凹', en: 'Jia Pingwa', lang: 'zh', pos: '秦岭商州的记传者：让方言、民俗与神秘在日常琐碎里落地生根。', techs: ['方言与乡土肌理', '细节写实的生活流', '神秘意象与民俗', '文白夹杂的语感'] },
+      { label: '迟子建', en: 'Chi Zijian', lang: 'zh', pos: '北国风雪里的温情书记员：把死亡写得干净，把离别写得暖和。', techs: ['北国风物与死亡书写', '温情克制', '时间的大跨度叙事', '意象的洁净感'] },
+      { label: '刘震云', en: 'Liu Zhenyun', lang: 'zh', pos: '把话绕成圈、把日子掰成理的说书人：在市井闲谈里挖出中国人的孤独与荒诞。', techs: ['绕：话术的循环与荒诞', '一句话的复沓结构', '市井对话的冷幽默', '琐碎日常里的哲学'] },
+      { label: '苏童', en: 'Su Tong', lang: 'zh', pos: '南方水汽里的残酷抒情诗人：把美丽和腐朽放在同一张照片里冲洗。', techs: ['南方阴柔意象', '残酷抒情：美丽与毁灭并置', '第一人称的幽暗视角', '场景的镜头感'] },
+      { label: '王蒙', en: 'Wang Meng', lang: 'zh', pos: '语言的狂欢者：把意识流嫁接进本土经验，用笑声与排比化解历史的沉重。', techs: ['意识流的本土化运用', '语言的风趣与排比轰炸', '政治抒情与讽喻的平衡', '时间跳跃的蒙太奇'] },
+      { label: '梁晓声', en: 'Liang Xiaosheng', lang: 'zh', pos: '平民中国的书记员：用近乎笨拙的诚实，记下普通人在时代碾压下的体面与温情。', techs: ['平民史诗的长线结构', '苦难中的温情细节', '知青与城乡二元书写', '朴素直接的叙事伦理'] },
+      { label: '刘心武', en: 'Liu Xinwu', lang: 'zh', pos: '市井北京的切片师：在一座四合院的一天里，切出整座城市的人情冷暖。', techs: ['北京胡同的市井群像', '一天结构的横断面叙事', '平民视角的世态人心', '白描式的风俗画'] },
+      { label: '余华', en: 'Yu Hua', lang: 'zh', pos: '极简的酷吏：用最冷最省的句子，写最烫最疼的人生。', techs: ['极简冷峻的语言：动词精准，形容词极俭', '平静语调写极端事件', '重复与变奏的结构', '细节的残酷聚焦'] },
+      { label: '海明威', en: 'Ernest Hemingway', lang: 'en', pos: 'The iceberg: seven-eighths of the story under the water.', techs: ['Omission (the iceberg theory)', 'Short declarative sentences, varied by cadence', 'Dialogue as action', 'Concrete nouns, no abstractions'] },
+      { label: '约翰·威廉斯', en: 'John Williams', lang: 'en', pos: 'The quiet grandeur of an ordinary life, told at a distance without a single raised voice.', techs: ['Distanced third-person reportage', 'Emotion through action', 'The dignity of the unremarkable', 'Anti-climax structure'] },
+      { label: '契诃夫', en: 'Anton Chekhov', lang: 'en', pos: 'The quiet witness: nothing happens, everything is at stake.', techs: ['Everydayness (the uneventful as material)', 'Objective narration (no judgment from the narrator)', 'Implication over statement (the iceberg before the iceberg)', 'Open endings'] },
+      { label: '福楼拜', en: 'Gustave Flaubert', lang: 'en', pos: 'Le mot juste: the search for the one exact word, pursued until the sentence has the hardness of a law.', techs: ['Le mot juste (the exact word)', 'Free indirect discourse, used sparingly', 'Impassibilité (the narrator\'s level voice)', 'Realism of the exact, unadorned detail'] },
+      { label: '伍尔夫', en: 'Virginia Woolf', lang: 'en', pos: 'Consciousness itself as plot: a day\'s time, a mind\'s tide, and everything decided before anyone speaks.', techs: ['The rhythmic stream of consciousness', 'Sensory detail and synaesthesia', 'Elastic time (clock time vs. mind time)', 'Two-voice counterpoint'] },
+      { label: '福克纳', en: 'William Faulkner', lang: 'en', pos: 'The past is never dead; Faulkner\'s novels are built so that the reader feels that sentence instead of hearing it.', techs: ['Multi-perspective juxtaposition', 'The image system of a place', 'Collapsed, nonlinear time', 'The long sentence as breath control'] },
+      { label: '马尔克斯', en: 'Gabriel García Márquez', lang: 'en', pos: 'The impossible told in the plainest tone, priced and dated like produce.', techs: ['The matter-of-fact fantastic', 'Prolepsis: the end announced before the beginning', 'The multigenerational family as one organism', 'Sensory feast under a level voice'] },
+      { label: '阿斯图里亚斯', en: 'Miguel Ángel Asturias', lang: 'en', pos: 'Myth and reality superposed: the cosmos behind the market stall.', techs: ['Superposition of myth and present reality', 'Incantatory, cadenced prose', 'Allegorized political satire', 'The word as substance (naming and re-naming)'] },
+      { label: '博尔赫斯', en: 'Jorge Luis Borges', lang: 'en', pos: 'Fiction wearing the face of scholarship: the labyrinth that contains itself.', techs: ['The story as thought experiment', 'The invented source (pseudo-scholarship)', 'The mirror and the double', 'Compression to the essential'] },
+      { label: '卡夫卡', en: 'Franz Kafka', lang: 'en', pos: 'The dream recorded like a deposition: exact detail, impossible premise.', techs: ['The bureaucratic sublime', 'The literalized metaphor, developed with rigor', 'Dream logic: meticulous detail inside an unanchored frame', 'The reasonable man, cooperating with the absurd'] },
+      { label: '加缪', en: 'Albert Camus', lang: 'en', pos: 'Sun, sea, and the act: ethics with no word of doctrine.', techs: ['The neutral sentence', 'The sun-and-sea image system', 'The ethical crisis staged, not argued', 'The confession that indicts the listener'] },
+      { label: '村上春树', en: 'Haruki Murakami', lang: 'en', pos: 'The ordinary told so calmly that the surreal enters without knocking.', techs: ['The flat register for impossible events', 'The object-and-music image system', 'Urban loneliness as a matter-of-fact tone', 'Dual-track structure'] },
+      { label: '东野圭吾', en: 'Keigo Higashino', lang: 'en', pos: 'The whodunit told as a study of why, not who.', techs: ['Split information streams', 'Layered motive reversal', 'The crime as human study', 'The ordinary detail as suspense engine'] },
+      { label: '川端康成', en: 'Yasunari Kawabata', lang: 'en', pos: 'Beauty perceived as loss, in sentences that barely touch the page.', techs: ['Mono no aware: the pathos of things', 'Minimalist sensory rendering', 'Restrained death aesthetics', 'Nature mirroring the heart'] },
+      { label: '卡尔维诺', en: 'Italo Calvino', lang: 'en', pos: 'The weight of the world lifted into pattern, play, and fable.', techs: ['Lightness as method', 'The frame and the variation', 'Metafictional play', 'The idea made visible: cities and cosmos'] },
+    ];
     const zh = {
       panel: '雕龙',
       subtitle: '让 AI 写得更像文学，更不像 AI',
       tabLint: '文笔体检',
       tabStyles: '风格谱系',
       tabAtlas: '技法地图',
+      tabAuthors: '名家档案',
       tabGongwen: '公文专区',
+      auSecZh: '中文名家（22 位）',
+      auSecEn: '世界文学（15 位）',
+      auTech: '代表技法',
+      auHint: '点卡片可一键按该作家的技法改写文本（档案仅拆解可学技法，不模仿在版权保护期内的文风表达）。',
       inputPlaceholder: '把要体检的文字粘进来（建议 300 字以上，最多 2 万字）…',
       langLabel: '语言',
       langAuto: '自动',
@@ -675,7 +720,12 @@ function analyzeProse(text, options = {}) {
       tabLint: 'Prose checkup',
       tabStyles: 'Style profiles',
       tabAtlas: 'Technique atlas',
+      tabAuthors: 'Authors',
       tabGongwen: 'Officialese',
+      auSecZh: 'Chinese authors (22)',
+      auSecEn: 'World literature (15)',
+      auTech: 'Signature techniques',
+      auHint: 'Click a card to rewrite with that author\'s techniques. Dossiers dissect learnable craft only.',
       inputPlaceholder: 'Paste the text to check (300+ chars recommended, 20k max)…',
       langLabel: 'Language',
       langAuto: 'Auto',
@@ -1150,6 +1200,40 @@ function analyzeProse(text, options = {}) {
         copied === 'copyFailed' ? h('div', { className: 'dl-note', style: { marginTop: 10 } }, t('copyFailed')) : null);
     }
 
+    function AuthorsTab({ t, ctx }) {
+      const cv = useConverter(t, ctx, 'author');
+      const [copied, setCopied] = useState('');
+      const renderGroup = function (title, lang) {
+        return h('div', null,
+          h('div', { className: 'dl-sec-title' }, title),
+          h('div', { className: 'dl-styles' },
+            AUTHORS.filter(function (a) { return a.lang === lang; }).map(function (a) {
+              const prompt = '你是文学编辑。请把下面这段文字放进「' + a.label + '」的技法世界——学他的手艺，不是模仿他的腔调，更不是拼贴他的句子。\n一句话定位：' + a.pos + '\n代表技法：' + a.techs.join('；') + '\n工作法：从上面技法里选 2 个与文本最对症的（判断标准是「用上它，这段文字哪里会变好」）；逐点落实，原文事实、人称、时态、叙事顺序不变；不出现任何来自该作者作品的原文，句式意象内化重写；对照档案失败模式自查；输出长度与原文相当（±15%），原文写得好的句子不动；只输出改写后的正文。\n\n待改写文字：\n' + (cv.text || '（在此粘贴）');
+              return h('div', { key: a.label, className: 'dl-card' },
+                h('div', null,
+                  h('span', { className: 'dl-style-name' }, a.label),
+                  a.en ? h('span', { className: 'dl-style-sub' }, a.en) : null),
+                h('div', { className: 'dl-style-tag' }, a.pos),
+                h('div', { className: 'dl-sec-title' }, t('auTech')),
+                h('ul', { className: 'dl-ul' }, a.techs.map(function (x, i) { return h('li', { key: i }, x); })),
+                h('div', { className: 'dl-style-foot' },
+                  h('span', null),
+                  h('button', {
+                    className: 'dl-btn-ghost', disabled: cv.busy,
+                    onClick: function () {
+                      if (cv.hasRemote) { cv.convert(a.label); } else { copyText(prompt, a.label, setCopied); }
+                    },
+                  }, cv.hasRemote ? (cv.busy ? t('converting') : t('convertBtn')) : (copied === a.label ? t('copied') : t('copyPrompt')))));
+            })));
+      };
+      return h('div', null,
+        h(ConvertStrip, { t: t, cv: cv }),
+        h('div', { className: 'dl-note', style: { padding: '0 24px 8px' } }, t('auHint')),
+        renderGroup(t('auSecZh'), 'zh'),
+        renderGroup(t('auSecEn'), 'en'),
+        copied === 'copyFailed' ? h('div', { className: 'dl-note', style: { padding: '0 24px 16px' } }, t('copyFailed')) : null);
+    }
+
     function Panel({ t, ctx }) {
       const [tab, setTab] = useState('lint');
       return h('div', { className: 'dl-root' },
@@ -1160,9 +1244,10 @@ function analyzeProse(text, options = {}) {
           h('button', { className: tab === 'lint' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'lint', onClick: function () { setTab('lint'); } }, t('tabLint')),
           h('button', { className: tab === 'styles' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'styles', onClick: function () { setTab('styles'); } }, t('tabStyles')),
           h('button', { className: tab === 'atlas' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'atlas', onClick: function () { setTab('atlas'); } }, t('tabAtlas')),
+          h('button', { className: tab === 'authors' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'authors', onClick: function () { setTab('authors'); } }, t('tabAuthors')),
           h('button', { className: tab === 'gongwen' ? 'dl-tab dl-tab-on' : 'dl-tab', role: 'tab', 'aria-selected': tab === 'gongwen', onClick: function () { setTab('gongwen'); } }, t('tabGongwen'))),
         h('div', { className: 'dl-body' },
-          tab === 'lint' ? h(LintTab, { t: t }) : tab === 'styles' ? h(StylesTab, { t: t, ctx: ctx }) : tab === 'atlas' ? h(AtlasTab, { t: t, ctx: ctx }) : h(GongwenTab, { t: t, ctx: ctx })));
+          tab === 'lint' ? h(LintTab, { t: t }) : tab === 'styles' ? h(StylesTab, { t: t, ctx: ctx }) : tab === 'atlas' ? h(AtlasTab, { t: t, ctx: ctx }) : tab === 'authors' ? h(AuthorsTab, { t: t, ctx: ctx }) : h(GongwenTab, { t: t, ctx: ctx })));
     }
 
     function extractReport(props) {

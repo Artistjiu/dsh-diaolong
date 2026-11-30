@@ -37,6 +37,7 @@ A "Diaolong" panel appears in the Web GUI sidebar, sharing the exact same analys
 - **Prose checkup**: paste text → instant report (stat cards, density bars, AI-flavor hits, P1/P2 issue list); copy the report or take it into a chat for rewriting.
 - **Style profiles**: 27 style cards plus an **Auto-match card** (no style in mind — the AI judges nature / audience / mood, picks the best style, then rewrites); type text once, then click a card for an instant in-panel rewrite.
 - **Technique atlas**: 16 technique quick-reference cards, same one-click rewriting.
+- **Author dossiers**: 37 author cards (22 Chinese masters + 15 world literature), one click to rewrite with that author's techniques.
 - **Officialese**: 11 document-type cards with one-click conversion + a truth-red-lines notice.
 - One-click rewriting goes through the host remote service `diaolong.convert` (the same dossiers and algorithm as the `diaolong_convert` tool); on older hosts without that service the UI falls back to copying a prompt.
 - In-chat `diaolong_lint` tool calls render as a rich report card.
@@ -97,7 +98,7 @@ The first batch is **quality-first**: shipping dossiers are Lu Xun and Xiao Hong
 - [x] `diaolong_lint` prose-health tool (adverb density, AI-flavor frequency, rhythm metrics)
 - [x] Popular style profiles skill (27 styles, incl. wenyi literary-illness, student naivete, Wang Xiaobo-esque, and restrained realist baimiao)
 - [x] Officialese skill `diaolong-gongwen` (document-type reference, plain-speech conversion, truth red lines)
-- [x] Diaolong UI panel (checkup / style profiles / technique atlas / officialese tabs + tool report card)
+- [x] Diaolong UI panel (checkup / style profiles / technique atlas / author dossiers / officialese tabs + tool report card)
 - [ ] Dossier expansion batches (remaining Mao Dun Prize editions, then Nobel laureates writing in Chinese)
 
 ## Contributing

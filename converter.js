@@ -10,6 +10,7 @@
 //   style     → skills/diaolong-style-profiles/SKILL.md 的「### N. 名称｜副标题」
 //   technique → skills/diaolong-style-atlas/SKILL.md 的「## N. 名称」
 //   gongwen   → skills/diaolong-gongwen/SKILL.md「## 文种速查」下的「### 名称」
+//   author    → skills/diaolong-author-studies(-en)/authors/{zh,en}/<slug>.md 整份档案
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -77,10 +78,60 @@ export const GONGWEN_NAMES = [
   '信息简报',
 ]
 
+/**
+ * 作者档案清单（37 份）。label 为 UI 与 target 用中文名，en 为英文原名
+ * （也接受作 target）；lang 决定档案目录。与 authors/{zh,en}/ 下实际文件
+ * 一一对应，新增档案时此处与名单文件一起更新。
+ */
+export const AUTHORS = [
+  { slug: 'lu-xun', label: '鲁迅', en: 'Lu Xun', lang: 'zh' },
+  { slug: 'xiao-hong', label: '萧红', en: 'Xiao Hong', lang: 'zh' },
+  { slug: 'lu-yao', label: '路遥', en: 'Lu Yao', lang: 'zh' },
+  { slug: 'chen-zhongshi', label: '陈忠实', en: 'Chen Zhongshi', lang: 'zh' },
+  { slug: 'qian-zhongshu', label: '钱钟书', en: 'Qian Zhongshu', lang: 'zh' },
+  { slug: 'shi-tiesheng', label: '史铁生', en: 'Shi Tiesheng', lang: 'zh' },
+  { slug: 'shen-congwen', label: '沈从文', en: 'Shen Congwen', lang: 'zh' },
+  { slug: 'wang-zengqi', label: '汪曾祺', en: 'Wang Zengqi', lang: 'zh' },
+  { slug: 'zhang-ailing', label: '张爱玲', en: 'Zhang Ailing', lang: 'zh' },
+  { slug: 'zhang-zao', label: '张枣', en: 'Zhang Zao', lang: 'zh' },
+  { slug: 'mo-yan', label: '莫言', en: 'Mo Yan', lang: 'zh' },
+  { slug: 'a-lai', label: '阿来', en: 'A Lai', lang: 'zh' },
+  { slug: 'wang-anyi', label: '王安忆', en: 'Wang Anyi', lang: 'zh' },
+  { slug: 'zhang-wei', label: '张炜', en: 'Zhang Wei', lang: 'zh' },
+  { slug: 'jia-pingwa', label: '贾平凹', en: 'Jia Pingwa', lang: 'zh' },
+  { slug: 'chi-zijian', label: '迟子建', en: 'Chi Zijian', lang: 'zh' },
+  { slug: 'liu-zhenyun', label: '刘震云', en: 'Liu Zhenyun', lang: 'zh' },
+  { slug: 'su-tong', label: '苏童', en: 'Su Tong', lang: 'zh' },
+  { slug: 'wang-meng', label: '王蒙', en: 'Wang Meng', lang: 'zh' },
+  { slug: 'liang-xiaosheng', label: '梁晓声', en: 'Liang Xiaosheng', lang: 'zh' },
+  { slug: 'liu-xinwu', label: '刘心武', en: 'Liu Xinwu', lang: 'zh' },
+  { slug: 'yu-hua', label: '余华', en: 'Yu Hua', lang: 'zh' },
+  { slug: 'hemingway', label: '海明威', en: 'Hemingway', lang: 'en' },
+  { slug: 'williams', label: '约翰·威廉斯', en: 'John Williams', lang: 'en' },
+  { slug: 'chekhov', label: '契诃夫', en: 'Chekhov', lang: 'en' },
+  { slug: 'flaubert', label: '福楼拜', en: 'Flaubert', lang: 'en' },
+  { slug: 'woolf', label: '伍尔夫', en: 'Woolf', lang: 'en' },
+  { slug: 'faulkner', label: '福克纳', en: 'Faulkner', lang: 'en' },
+  { slug: 'marquez', label: '马尔克斯', en: 'García Márquez', lang: 'en' },
+  { slug: 'asturias', label: '阿斯图里亚斯', en: 'Asturias', lang: 'en' },
+  { slug: 'borges', label: '博尔赫斯', en: 'Borges', lang: 'en' },
+  { slug: 'kafka', label: '卡夫卡', en: 'Kafka', lang: 'en' },
+  { slug: 'camus', label: '加缪', en: 'Camus', lang: 'en' },
+  { slug: 'murakami', label: '村上春树', en: 'Murakami', lang: 'en' },
+  { slug: 'higashino', label: '东野圭吾', en: 'Higashino', lang: 'en' },
+  { slug: 'kawabata', label: '川端康成', en: 'Kawabata', lang: 'en' },
+  { slug: 'calvino', label: '卡尔维诺', en: 'Calvino', lang: 'en' },
+]
+
 const SKILL_FILES = {
   style: 'diaolong-style-profiles',
   technique: 'diaolong-style-atlas',
   gongwen: 'diaolong-gongwen',
+}
+
+const DOSSIER_DIRS = {
+  zh: 'diaolong-author-studies/authors/zh',
+  en: 'diaolong-author-studies-en/authors/en',
 }
 
 /** style 模式的智能选型目标名（不在 STYLE_NAMES 里，走「## 选型指南」节）。 */
@@ -207,6 +258,19 @@ export function loadSkillSection(skillsHome, mode, target) {
   return section
 }
 
+/** 读整份作者档案文件；按中文名或英文原名匹配（37 位）。找不到抛错。 */
+export function loadAuthorDossier(skillsHome, target) {
+  const hit = AUTHORS.find((a) => a.label === target || a.en === target)
+  if (!hit) {
+    throw new Error(`未知的作者「${target}」（可用 diaolong-author-studies 技能查看档案名单）`)
+  }
+  const file = path.join(skillsHome, 'skills', DOSSIER_DIRS[hit.lang], `${hit.slug}.md`)
+  if (!fs.existsSync(file)) {
+    throw new Error(`找不到档案文件 skills/${DOSSIER_DIRS[hit.lang]}/${hit.slug}.md（请确认雕龙插件已安装）`)
+  }
+  return { title: hit.label, body: fs.readFileSync(file, 'utf8') }
+}
+
 /**
  * 拼装改写指令（system 提示）。指令分四层，全部服务于「输出像样、可读、
  * 可用的改写」这一件事：
@@ -298,6 +362,32 @@ const GONGWEN_DIRECTIVE = (target) =>
     '- 不越权承诺、不替领导表态；用「拟」「请」等字眼保持分寸。',
   ].join('\n')
 
+const AUTHOR_DIRECTIVE = (target) =>
+  [
+    `你是文学编辑。任务是把用户文本放进「${target}」的技法世界——学他的手艺，不是模仿他的腔调，更不是拼贴他的句子。`,
+    '',
+    '【第一步 · 从档案里挑技法】',
+    '1. 通读下方档案：先看「一句话定位」把握整体气质，再逐条读技法——每条技法的「要义/How it works」是原理，「示例」是自撰示范。',
+    '2. 选出 2 个与用户文本最对症的技法：判断标准是「用上它，这段文本哪里会变好」，而不是「哪条最像这位作者」。',
+    '',
+    '【第二步 · 诊断原文】',
+    '3. 通读原文，锁定：场景与情绪基调、信息要点、人称与视角，以及已经写得好、不该动的句子。',
+    '4. 想清楚每个选中的技法落在哪个段落、哪个句子——关键处见效，胜过句句都动。',
+    '',
+    '【第三步 · 落实】',
+    '5. 按技法要义逐点落实；原文事实、人称、时态、叙事顺序不变。',
+    '6. 学手艺不学句子：不出现任何来自该作家作品的原文；句式、意象、语气要内化重写，让行家能认出技法、却认不出原句。',
+    '',
+    '【第四步 · 自检】',
+    '7. 对照档案的失败模式逐条检查：这位作者最容易被学歪的地方，正是你该防的地方。',
+    '8. 通读一遍改稿，问自己：如果不知道用了谁，这段文字本身成立吗？成立，才算学会。',
+    '',
+    '【自由度声明】',
+    '- 选哪两个技法、用多重，由你判断；档案是工具箱不是作业本。',
+    '- 输出长度与原文相当（±15%），原文写得好的句子不要动。',
+    '- 版权纪律（硬性）：不引用任何作品原文；不模仿在版权保护期内作者的原句；仿写示例须自撰。',
+  ].join('\n')
+
 const AUTO_DIRECTIVE = [
   '你是文学风格选型师。任务：先判断用户文本最适合哪种风格，再用该风格完成改写。',
   '',
@@ -350,6 +440,7 @@ export function parseAutoPick(text, fallbackText) {
 const OUTPUT_RULE = {
   style: '【输出】直接输出改写后的正文，不要另拟标题。',
   technique: '【输出】直接输出改写后的正文，不要另拟标题。',
+  author: '【输出】直接输出改写后的正文，不要另拟标题。',
   gongwen:
     '【输出】直接输出公文全文（含标题与落款位）；另起一行附「〔待补信息〕」，逐项列出所有「××」；如无待补项则不附。',
 }
@@ -363,6 +454,18 @@ export function buildSystemPrompt(mode, target, sectionBody) {
       '',
       '【选型依据】',
       sectionBody,
+    ].join('\n')
+  }
+  if (mode === 'author') {
+    return [
+      AUTHOR_DIRECTIVE(target),
+      '',
+      DISCIPLINE,
+      '',
+      `【${target} · 技法档案】`,
+      sectionBody,
+      '',
+      OUTPUT_RULE.author,
     ].join('\n')
   }
   const kind = mode === 'style' ? '风格' : mode === 'technique' ? '技法' : '文种'
